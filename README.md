@@ -60,5 +60,6 @@ unavailable until the next good page. [Troubleshooting](docs/troubleshooting.md)
 - [Troubleshooting](docs/troubleshooting.md)
 
 This is a private project. It is not affiliated with InfoSnow, APG|SGA, the SLF, any resort
-or Home Assistant. The reports belong to their publishers and have no open licence, so
-use them for yourself only.
+or Home Assistant. The code is under the [MIT License](LICENSE). The licence does not cover
+the reports: they belong to their publishers and have no open licence, so use them for
+yourself only.
