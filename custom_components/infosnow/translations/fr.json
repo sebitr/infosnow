@@ -76,10 +76,35 @@
     },
     "sensor": {
       "avalanche_risk_degree": {
-        "name": "Degré de risque d'avalanche"
+        "name": "Degré de risque d'avalanche",
+        "state_attributes": {
+          "label": {
+            "name": "Texte de la station"
+          },
+          "bulletin_url": {
+            "name": "Bulletin"
+          }
+        }
       },
       "cross_country_open": {
-        "name": "Pistes de fond ouvertes"
+        "name": "Pistes de fond ouvertes",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Ouvert"
+          },
+          "in_preparation_names": {
+            "name": "En préparation"
+          },
+          "closed_names": {
+            "name": "Fermé"
+          },
+          "by_type": {
+            "name": "Par type"
+          }
+        }
       },
       "cross_country_status": {
         "name": "Ski de fond {name}",
@@ -87,19 +112,119 @@
           "open": "Ouvert",
           "in_preparation": "En préparation",
           "closed": "Fermé"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          },
+          "section": {
+            "name": "Rubrique"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Numéro"
+          },
+          "length_km": {
+            "name": "Longueur (km)"
+          },
+          "condition": {
+            "name": "État"
+          },
+          "detail": {
+            "name": "Détails"
+          },
+          "features": {
+            "name": "Particularités"
+          }
         }
       },
       "forecast_day_after_tomorrow": {
-        "name": "Prévisions après-demain"
+        "name": "Prévisions après-demain",
+        "state": {
+          "sunny": "Ensoleillé",
+          "partly_cloudy": "Partiellement ensoleillé",
+          "cloudy": "Nuageux",
+          "overcast": "Couvert",
+          "fog": "Brouillard",
+          "rain": "Pluie",
+          "snow": "Neige",
+          "rain_and_snow": "Pluie et neige",
+          "thunderstorm": "Orage"
+        },
+        "state_attributes": {
+          "temperature": {
+            "name": "Température"
+          },
+          "temperature_low": {
+            "name": "Température minimale"
+          },
+          "description": {
+            "name": "Texte de la station"
+          }
+        }
       },
       "forecast_today": {
-        "name": "Prévisions aujourd'hui"
+        "name": "Prévisions aujourd'hui",
+        "state": {
+          "sunny": "Ensoleillé",
+          "partly_cloudy": "Partiellement ensoleillé",
+          "cloudy": "Nuageux",
+          "overcast": "Couvert",
+          "fog": "Brouillard",
+          "rain": "Pluie",
+          "snow": "Neige",
+          "rain_and_snow": "Pluie et neige",
+          "thunderstorm": "Orage"
+        },
+        "state_attributes": {
+          "temperature": {
+            "name": "Température"
+          },
+          "temperature_low": {
+            "name": "Température minimale"
+          },
+          "description": {
+            "name": "Texte de la station"
+          }
+        }
       },
       "forecast_tomorrow": {
-        "name": "Prévisions demain"
+        "name": "Prévisions demain",
+        "state": {
+          "sunny": "Ensoleillé",
+          "partly_cloudy": "Partiellement ensoleillé",
+          "cloudy": "Nuageux",
+          "overcast": "Couvert",
+          "fog": "Brouillard",
+          "rain": "Pluie",
+          "snow": "Neige",
+          "rain_and_snow": "Pluie et neige",
+          "thunderstorm": "Orage"
+        },
+        "state_attributes": {
+          "temperature": {
+            "name": "Température"
+          },
+          "temperature_low": {
+            "name": "Température minimale"
+          },
+          "description": {
+            "name": "Texte de la station"
+          }
+        }
       },
       "fresh_snow": {
-        "name": "{name} neige fraîche"
+        "name": "{name} neige fraîche",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Altitude (m)"
+          },
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          }
+        }
       },
       "funpark_status": {
         "name": "Snowpark {name}",
@@ -107,13 +232,73 @@
           "open": "Ouvert",
           "in_preparation": "En préparation",
           "closed": "Fermé"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          },
+          "section": {
+            "name": "Rubrique"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Numéro"
+          },
+          "length_km": {
+            "name": "Longueur (km)"
+          },
+          "condition": {
+            "name": "État"
+          },
+          "detail": {
+            "name": "Détails"
+          },
+          "features": {
+            "name": "Particularités"
+          }
         }
       },
       "funparks_open": {
-        "name": "Snowparks ouverts"
+        "name": "Snowparks ouverts",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Ouvert"
+          },
+          "in_preparation_names": {
+            "name": "En préparation"
+          },
+          "closed_names": {
+            "name": "Fermé"
+          },
+          "by_type": {
+            "name": "Par type"
+          }
+        }
       },
       "gastronomy_open": {
-        "name": "Restaurants ouverts"
+        "name": "Restaurants ouverts",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Ouvert"
+          },
+          "in_preparation_names": {
+            "name": "En préparation"
+          },
+          "closed_names": {
+            "name": "Fermé"
+          },
+          "by_type": {
+            "name": "Par type"
+          }
+        }
       },
       "gastronomy_status": {
         "name": "Restaurant {name}",
@@ -121,6 +306,32 @@
           "open": "Ouvert",
           "in_preparation": "En préparation",
           "closed": "Fermé"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          },
+          "section": {
+            "name": "Rubrique"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Numéro"
+          },
+          "length_km": {
+            "name": "Longueur (km)"
+          },
+          "condition": {
+            "name": "État"
+          },
+          "detail": {
+            "name": "Détails"
+          },
+          "features": {
+            "name": "Particularités"
+          }
         }
       },
       "last_snowfall": {
@@ -132,10 +343,53 @@
           "open": "Ouvert",
           "in_preparation": "En préparation",
           "closed": "Fermé"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          },
+          "section": {
+            "name": "Rubrique"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Numéro"
+          },
+          "length_km": {
+            "name": "Longueur (km)"
+          },
+          "condition": {
+            "name": "État"
+          },
+          "detail": {
+            "name": "Détails"
+          },
+          "features": {
+            "name": "Particularités"
+          }
         }
       },
       "lifts_open": {
-        "name": "Remontées ouvertes"
+        "name": "Remontées ouvertes",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Ouvert"
+          },
+          "in_preparation_names": {
+            "name": "En préparation"
+          },
+          "closed_names": {
+            "name": "Fermé"
+          },
+          "by_type": {
+            "name": "Par type"
+          }
+        }
       },
       "link_status": {
         "name": "Liaison {name}",
@@ -143,19 +397,95 @@
           "open": "Ouvert",
           "in_preparation": "En préparation",
           "closed": "Fermé"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          },
+          "section": {
+            "name": "Rubrique"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Numéro"
+          },
+          "length_km": {
+            "name": "Longueur (km)"
+          },
+          "condition": {
+            "name": "État"
+          },
+          "detail": {
+            "name": "Détails"
+          },
+          "features": {
+            "name": "Particularités"
+          }
         }
       },
       "links_open": {
-        "name": "Liaisons ouvertes"
+        "name": "Liaisons ouvertes",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Ouvert"
+          },
+          "in_preparation_names": {
+            "name": "En préparation"
+          },
+          "closed_names": {
+            "name": "Fermé"
+          },
+          "by_type": {
+            "name": "Par type"
+          }
+        }
       },
       "news": {
-        "name": "Actualités"
+        "name": "Actualités",
+        "state_attributes": {
+          "text": {
+            "name": "Texte complet"
+          }
+        }
       },
       "operating_hours": {
-        "name": "Horaires d'exploitation"
+        "name": "Horaires d'exploitation",
+        "state_attributes": {
+          "opens": {
+            "name": "Ouverture"
+          },
+          "closes": {
+            "name": "Fermeture"
+          },
+          "details": {
+            "name": "Détails"
+          }
+        }
       },
       "other_open": {
-        "name": "Autres installations ouvertes"
+        "name": "Autres installations ouvertes",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Ouvert"
+          },
+          "in_preparation_names": {
+            "name": "En préparation"
+          },
+          "closed_names": {
+            "name": "Fermé"
+          },
+          "by_type": {
+            "name": "Par type"
+          }
+        }
       },
       "other_status": {
         "name": "{name}",
@@ -163,10 +493,53 @@
           "open": "Ouvert",
           "in_preparation": "En préparation",
           "closed": "Fermé"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          },
+          "section": {
+            "name": "Rubrique"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Numéro"
+          },
+          "length_km": {
+            "name": "Longueur (km)"
+          },
+          "condition": {
+            "name": "État"
+          },
+          "detail": {
+            "name": "Détails"
+          },
+          "features": {
+            "name": "Particularités"
+          }
         }
       },
       "parking_open": {
-        "name": "Parkings ouverts"
+        "name": "Parkings ouverts",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Ouvert"
+          },
+          "in_preparation_names": {
+            "name": "En préparation"
+          },
+          "closed_names": {
+            "name": "Fermé"
+          },
+          "by_type": {
+            "name": "Par type"
+          }
+        }
       },
       "parking_status": {
         "name": "Parking {name}",
@@ -174,6 +547,32 @@
           "open": "Ouvert",
           "in_preparation": "En préparation",
           "closed": "Fermé"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          },
+          "section": {
+            "name": "Rubrique"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Numéro"
+          },
+          "length_km": {
+            "name": "Longueur (km)"
+          },
+          "condition": {
+            "name": "État"
+          },
+          "detail": {
+            "name": "Détails"
+          },
+          "features": {
+            "name": "Particularités"
+          }
         }
       },
       "report_updated": {
@@ -185,16 +584,134 @@
           "open": "Ouvert",
           "in_preparation": "En préparation",
           "closed": "Fermé"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          },
+          "section": {
+            "name": "Rubrique"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Numéro"
+          },
+          "length_km": {
+            "name": "Longueur (km)"
+          },
+          "condition": {
+            "name": "État"
+          },
+          "detail": {
+            "name": "Détails"
+          },
+          "features": {
+            "name": "Particularités"
+          }
         }
       },
       "sledges_open": {
-        "name": "Pistes de luge ouvertes"
+        "name": "Pistes de luge ouvertes",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Ouvert"
+          },
+          "in_preparation_names": {
+            "name": "En préparation"
+          },
+          "closed_names": {
+            "name": "Fermé"
+          },
+          "by_type": {
+            "name": "Par type"
+          }
+        }
       },
       "slf_danger_level": {
-        "name": "Danger d'avalanche SLF"
+        "name": "Danger d'avalanche SLF",
+        "state_attributes": {
+          "level_name": {
+            "name": "Degré",
+            "state": {
+              "low": "Faible",
+              "moderate": "Limité",
+              "considerable": "Marqué",
+              "high": "Fort",
+              "very_high": "Très fort"
+            }
+          },
+          "level_with_subdivision": {
+            "name": "Degré détaillé"
+          },
+          "problems": {
+            "name": "Problèmes avalancheux",
+            "state": {
+              "new_snow": "Neige fraîche",
+              "wind_slab": "Neige soufflée",
+              "persistent_weak_layers": "Couches fragiles persistantes",
+              "wet_snow": "Neige mouillée",
+              "gliding_snow": "Neige glissante",
+              "cornices": "Corniches",
+              "favourable_situation": "Situation favorable",
+              "no_distinct_avalanche_problem": "Pas de problème avalancheux particulier"
+            }
+          },
+          "aspects": {
+            "name": "Expositions"
+          },
+          "above_elevation_m": {
+            "name": "Au-dessus de (m)"
+          },
+          "region": {
+            "name": "Région d'alerte"
+          },
+          "region_id": {
+            "name": "Identifiant de la région"
+          },
+          "valid_from": {
+            "name": "Valable dès"
+          },
+          "valid_to": {
+            "name": "Valable jusqu'au"
+          },
+          "bulletin_url": {
+            "name": "Bulletin"
+          }
+        }
       },
       "slf_new_snow_forecast": {
-        "name": "Neige fraîche prévue SLF"
+        "name": "Neige fraîche prévue SLF",
+        "state_attributes": {
+          "at_1000_m": {
+            "name": "À 1000 m"
+          },
+          "at_1500_m": {
+            "name": "À 1500 m"
+          },
+          "at_1750_m": {
+            "name": "À 1750 m"
+          },
+          "at_2000_m": {
+            "name": "À 2000 m"
+          },
+          "at_2500_m": {
+            "name": "À 2500 m"
+          },
+          "at_3000_m": {
+            "name": "À 3000 m"
+          },
+          "until": {
+            "name": "Jusqu'au"
+          },
+          "region": {
+            "name": "Région d'alerte"
+          }
+        }
       },
       "slope_status": {
         "name": "Piste {name}",
@@ -202,25 +719,96 @@
           "open": "Ouvert",
           "in_preparation": "En préparation",
           "closed": "Fermé"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          },
+          "section": {
+            "name": "Rubrique"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Numéro"
+          },
+          "length_km": {
+            "name": "Longueur (km)"
+          },
+          "condition": {
+            "name": "État"
+          },
+          "detail": {
+            "name": "Détails"
+          },
+          "features": {
+            "name": "Particularités"
+          }
         }
       },
       "slopes_open": {
-        "name": "Pistes ouvertes"
+        "name": "Pistes ouvertes",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Ouvert"
+          },
+          "in_preparation_names": {
+            "name": "En préparation"
+          },
+          "closed_names": {
+            "name": "Fermé"
+          },
+          "by_type": {
+            "name": "Par type"
+          }
+        }
       },
       "slopes_open_km": {
-        "name": "Longueur de pistes ouvertes"
+        "name": "Longueur de pistes ouvertes",
+        "state_attributes": {
+          "total_km": {
+            "name": "Total (km)"
+          }
+        }
       },
       "snow_height": {
-        "name": "{name} hauteur de neige"
+        "name": "{name} hauteur de neige",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Altitude (m)"
+          },
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          }
+        }
       },
       "station_temperature": {
-        "name": "Température {name}"
+        "name": "Température {name}",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Altitude (m)"
+          }
+        }
       },
       "station_wind_direction": {
-        "name": "Direction du vent {name}"
+        "name": "Direction du vent {name}",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Altitude (m)"
+          }
+        }
       },
       "station_wind_speed": {
-        "name": "Vitesse du vent {name}"
+        "name": "Vitesse du vent {name}",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Altitude (m)"
+          }
+        }
       },
       "trail_status": {
         "name": "Sentier {name}",
@@ -228,10 +816,53 @@
           "open": "Ouvert",
           "in_preparation": "En préparation",
           "closed": "Fermé"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          },
+          "section": {
+            "name": "Rubrique"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Numéro"
+          },
+          "length_km": {
+            "name": "Longueur (km)"
+          },
+          "condition": {
+            "name": "État"
+          },
+          "detail": {
+            "name": "Détails"
+          },
+          "features": {
+            "name": "Particularités"
+          }
         }
       },
       "trails_open": {
-        "name": "Sentiers ouverts"
+        "name": "Sentiers ouverts",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Ouvert"
+          },
+          "in_preparation_names": {
+            "name": "En préparation"
+          },
+          "closed_names": {
+            "name": "Fermé"
+          },
+          "by_type": {
+            "name": "Par type"
+          }
+        }
       }
     }
   }

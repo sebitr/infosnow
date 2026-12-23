@@ -76,10 +76,35 @@
     },
     "sensor": {
       "avalanche_risk_degree": {
-        "name": "Avalanche risk degree"
+        "name": "Avalanche risk degree",
+        "state_attributes": {
+          "label": {
+            "name": "Text from the resort"
+          },
+          "bulletin_url": {
+            "name": "Bulletin"
+          }
+        }
       },
       "cross_country_open": {
-        "name": "Cross-country tracks open"
+        "name": "Cross-country tracks open",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Open"
+          },
+          "in_preparation_names": {
+            "name": "In preparation"
+          },
+          "closed_names": {
+            "name": "Closed"
+          },
+          "by_type": {
+            "name": "By type"
+          }
+        }
       },
       "cross_country_status": {
         "name": "Cross-country {name}",
@@ -87,19 +112,119 @@
           "open": "Open",
           "in_preparation": "In preparation",
           "closed": "Closed"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Name in the report"
+          },
+          "section": {
+            "name": "Section"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Number"
+          },
+          "length_km": {
+            "name": "Length (km)"
+          },
+          "condition": {
+            "name": "Condition"
+          },
+          "detail": {
+            "name": "Details"
+          },
+          "features": {
+            "name": "Features"
+          }
         }
       },
       "forecast_day_after_tomorrow": {
-        "name": "Forecast day after tomorrow"
+        "name": "Forecast day after tomorrow",
+        "state": {
+          "sunny": "Sunny",
+          "partly_cloudy": "Partly cloudy",
+          "cloudy": "Cloudy",
+          "overcast": "Overcast",
+          "fog": "Fog",
+          "rain": "Rain",
+          "snow": "Snow",
+          "rain_and_snow": "Rain and snow",
+          "thunderstorm": "Thunderstorm"
+        },
+        "state_attributes": {
+          "temperature": {
+            "name": "Temperature"
+          },
+          "temperature_low": {
+            "name": "Lowest temperature"
+          },
+          "description": {
+            "name": "Text from the resort"
+          }
+        }
       },
       "forecast_today": {
-        "name": "Forecast today"
+        "name": "Forecast today",
+        "state": {
+          "sunny": "Sunny",
+          "partly_cloudy": "Partly cloudy",
+          "cloudy": "Cloudy",
+          "overcast": "Overcast",
+          "fog": "Fog",
+          "rain": "Rain",
+          "snow": "Snow",
+          "rain_and_snow": "Rain and snow",
+          "thunderstorm": "Thunderstorm"
+        },
+        "state_attributes": {
+          "temperature": {
+            "name": "Temperature"
+          },
+          "temperature_low": {
+            "name": "Lowest temperature"
+          },
+          "description": {
+            "name": "Text from the resort"
+          }
+        }
       },
       "forecast_tomorrow": {
-        "name": "Forecast tomorrow"
+        "name": "Forecast tomorrow",
+        "state": {
+          "sunny": "Sunny",
+          "partly_cloudy": "Partly cloudy",
+          "cloudy": "Cloudy",
+          "overcast": "Overcast",
+          "fog": "Fog",
+          "rain": "Rain",
+          "snow": "Snow",
+          "rain_and_snow": "Rain and snow",
+          "thunderstorm": "Thunderstorm"
+        },
+        "state_attributes": {
+          "temperature": {
+            "name": "Temperature"
+          },
+          "temperature_low": {
+            "name": "Lowest temperature"
+          },
+          "description": {
+            "name": "Text from the resort"
+          }
+        }
       },
       "fresh_snow": {
-        "name": "{name} fresh snow"
+        "name": "{name} fresh snow",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Elevation (m)"
+          },
+          "raw_name": {
+            "name": "Name in the report"
+          }
+        }
       },
       "funpark_status": {
         "name": "Snowpark {name}",
@@ -107,13 +232,73 @@
           "open": "Open",
           "in_preparation": "In preparation",
           "closed": "Closed"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Name in the report"
+          },
+          "section": {
+            "name": "Section"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Number"
+          },
+          "length_km": {
+            "name": "Length (km)"
+          },
+          "condition": {
+            "name": "Condition"
+          },
+          "detail": {
+            "name": "Details"
+          },
+          "features": {
+            "name": "Features"
+          }
         }
       },
       "funparks_open": {
-        "name": "Snowparks open"
+        "name": "Snowparks open",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Open"
+          },
+          "in_preparation_names": {
+            "name": "In preparation"
+          },
+          "closed_names": {
+            "name": "Closed"
+          },
+          "by_type": {
+            "name": "By type"
+          }
+        }
       },
       "gastronomy_open": {
-        "name": "Restaurants open"
+        "name": "Restaurants open",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Open"
+          },
+          "in_preparation_names": {
+            "name": "In preparation"
+          },
+          "closed_names": {
+            "name": "Closed"
+          },
+          "by_type": {
+            "name": "By type"
+          }
+        }
       },
       "gastronomy_status": {
         "name": "Restaurant {name}",
@@ -121,6 +306,32 @@
           "open": "Open",
           "in_preparation": "In preparation",
           "closed": "Closed"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Name in the report"
+          },
+          "section": {
+            "name": "Section"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Number"
+          },
+          "length_km": {
+            "name": "Length (km)"
+          },
+          "condition": {
+            "name": "Condition"
+          },
+          "detail": {
+            "name": "Details"
+          },
+          "features": {
+            "name": "Features"
+          }
         }
       },
       "last_snowfall": {
@@ -132,10 +343,53 @@
           "open": "Open",
           "in_preparation": "In preparation",
           "closed": "Closed"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Name in the report"
+          },
+          "section": {
+            "name": "Section"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Number"
+          },
+          "length_km": {
+            "name": "Length (km)"
+          },
+          "condition": {
+            "name": "Condition"
+          },
+          "detail": {
+            "name": "Details"
+          },
+          "features": {
+            "name": "Features"
+          }
         }
       },
       "lifts_open": {
-        "name": "Lifts open"
+        "name": "Lifts open",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Open"
+          },
+          "in_preparation_names": {
+            "name": "In preparation"
+          },
+          "closed_names": {
+            "name": "Closed"
+          },
+          "by_type": {
+            "name": "By type"
+          }
+        }
       },
       "link_status": {
         "name": "Connection {name}",
@@ -143,19 +397,95 @@
           "open": "Open",
           "in_preparation": "In preparation",
           "closed": "Closed"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Name in the report"
+          },
+          "section": {
+            "name": "Section"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Number"
+          },
+          "length_km": {
+            "name": "Length (km)"
+          },
+          "condition": {
+            "name": "Condition"
+          },
+          "detail": {
+            "name": "Details"
+          },
+          "features": {
+            "name": "Features"
+          }
         }
       },
       "links_open": {
-        "name": "Connections open"
+        "name": "Connections open",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Open"
+          },
+          "in_preparation_names": {
+            "name": "In preparation"
+          },
+          "closed_names": {
+            "name": "Closed"
+          },
+          "by_type": {
+            "name": "By type"
+          }
+        }
       },
       "news": {
-        "name": "News"
+        "name": "News",
+        "state_attributes": {
+          "text": {
+            "name": "Full text"
+          }
+        }
       },
       "operating_hours": {
-        "name": "Operating hours"
+        "name": "Operating hours",
+        "state_attributes": {
+          "opens": {
+            "name": "Opens"
+          },
+          "closes": {
+            "name": "Closes"
+          },
+          "details": {
+            "name": "Details"
+          }
+        }
       },
       "other_open": {
-        "name": "Other facilities open"
+        "name": "Other facilities open",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Open"
+          },
+          "in_preparation_names": {
+            "name": "In preparation"
+          },
+          "closed_names": {
+            "name": "Closed"
+          },
+          "by_type": {
+            "name": "By type"
+          }
+        }
       },
       "other_status": {
         "name": "{name}",
@@ -163,10 +493,53 @@
           "open": "Open",
           "in_preparation": "In preparation",
           "closed": "Closed"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Name in the report"
+          },
+          "section": {
+            "name": "Section"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Number"
+          },
+          "length_km": {
+            "name": "Length (km)"
+          },
+          "condition": {
+            "name": "Condition"
+          },
+          "detail": {
+            "name": "Details"
+          },
+          "features": {
+            "name": "Features"
+          }
         }
       },
       "parking_open": {
-        "name": "Car parks open"
+        "name": "Car parks open",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Open"
+          },
+          "in_preparation_names": {
+            "name": "In preparation"
+          },
+          "closed_names": {
+            "name": "Closed"
+          },
+          "by_type": {
+            "name": "By type"
+          }
+        }
       },
       "parking_status": {
         "name": "Parking {name}",
@@ -174,6 +547,32 @@
           "open": "Open",
           "in_preparation": "In preparation",
           "closed": "Closed"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Name in the report"
+          },
+          "section": {
+            "name": "Section"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Number"
+          },
+          "length_km": {
+            "name": "Length (km)"
+          },
+          "condition": {
+            "name": "Condition"
+          },
+          "detail": {
+            "name": "Details"
+          },
+          "features": {
+            "name": "Features"
+          }
         }
       },
       "report_updated": {
@@ -185,16 +584,134 @@
           "open": "Open",
           "in_preparation": "In preparation",
           "closed": "Closed"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Name in the report"
+          },
+          "section": {
+            "name": "Section"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Number"
+          },
+          "length_km": {
+            "name": "Length (km)"
+          },
+          "condition": {
+            "name": "Condition"
+          },
+          "detail": {
+            "name": "Details"
+          },
+          "features": {
+            "name": "Features"
+          }
         }
       },
       "sledges_open": {
-        "name": "Sledge runs open"
+        "name": "Sledge runs open",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Open"
+          },
+          "in_preparation_names": {
+            "name": "In preparation"
+          },
+          "closed_names": {
+            "name": "Closed"
+          },
+          "by_type": {
+            "name": "By type"
+          }
+        }
       },
       "slf_danger_level": {
-        "name": "SLF avalanche danger"
+        "name": "SLF avalanche danger",
+        "state_attributes": {
+          "level_name": {
+            "name": "Level",
+            "state": {
+              "low": "Low",
+              "moderate": "Moderate",
+              "considerable": "Considerable",
+              "high": "High",
+              "very_high": "Very high"
+            }
+          },
+          "level_with_subdivision": {
+            "name": "Detailed level"
+          },
+          "problems": {
+            "name": "Avalanche problems",
+            "state": {
+              "new_snow": "New snow",
+              "wind_slab": "Wind slab",
+              "persistent_weak_layers": "Persistent weak layers",
+              "wet_snow": "Wet snow",
+              "gliding_snow": "Gliding snow",
+              "cornices": "Cornices",
+              "favourable_situation": "Favourable situation",
+              "no_distinct_avalanche_problem": "No distinct avalanche problem"
+            }
+          },
+          "aspects": {
+            "name": "Aspects"
+          },
+          "above_elevation_m": {
+            "name": "Above (m)"
+          },
+          "region": {
+            "name": "Warning region"
+          },
+          "region_id": {
+            "name": "Region ID"
+          },
+          "valid_from": {
+            "name": "Valid from"
+          },
+          "valid_to": {
+            "name": "Valid until"
+          },
+          "bulletin_url": {
+            "name": "Bulletin"
+          }
+        }
       },
       "slf_new_snow_forecast": {
-        "name": "SLF new snow forecast"
+        "name": "SLF new snow forecast",
+        "state_attributes": {
+          "at_1000_m": {
+            "name": "At 1000 m"
+          },
+          "at_1500_m": {
+            "name": "At 1500 m"
+          },
+          "at_1750_m": {
+            "name": "At 1750 m"
+          },
+          "at_2000_m": {
+            "name": "At 2000 m"
+          },
+          "at_2500_m": {
+            "name": "At 2500 m"
+          },
+          "at_3000_m": {
+            "name": "At 3000 m"
+          },
+          "until": {
+            "name": "Until"
+          },
+          "region": {
+            "name": "Warning region"
+          }
+        }
       },
       "slope_status": {
         "name": "Slope {name}",
@@ -202,25 +719,96 @@
           "open": "Open",
           "in_preparation": "In preparation",
           "closed": "Closed"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Name in the report"
+          },
+          "section": {
+            "name": "Section"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Number"
+          },
+          "length_km": {
+            "name": "Length (km)"
+          },
+          "condition": {
+            "name": "Condition"
+          },
+          "detail": {
+            "name": "Details"
+          },
+          "features": {
+            "name": "Features"
+          }
         }
       },
       "slopes_open": {
-        "name": "Slopes open"
+        "name": "Slopes open",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Open"
+          },
+          "in_preparation_names": {
+            "name": "In preparation"
+          },
+          "closed_names": {
+            "name": "Closed"
+          },
+          "by_type": {
+            "name": "By type"
+          }
+        }
       },
       "slopes_open_km": {
-        "name": "Open slope length"
+        "name": "Open slope length",
+        "state_attributes": {
+          "total_km": {
+            "name": "Total (km)"
+          }
+        }
       },
       "snow_height": {
-        "name": "{name} snow height"
+        "name": "{name} snow height",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Elevation (m)"
+          },
+          "raw_name": {
+            "name": "Name in the report"
+          }
+        }
       },
       "station_temperature": {
-        "name": "{name} temperature"
+        "name": "{name} temperature",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Elevation (m)"
+          }
+        }
       },
       "station_wind_direction": {
-        "name": "{name} wind direction"
+        "name": "{name} wind direction",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Elevation (m)"
+          }
+        }
       },
       "station_wind_speed": {
-        "name": "{name} wind speed"
+        "name": "{name} wind speed",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Elevation (m)"
+          }
+        }
       },
       "trail_status": {
         "name": "Trail {name}",
@@ -228,10 +816,53 @@
           "open": "Open",
           "in_preparation": "In preparation",
           "closed": "Closed"
+        },
+        "state_attributes": {
+          "raw_name": {
+            "name": "Name in the report"
+          },
+          "section": {
+            "name": "Section"
+          },
+          "type": {
+            "name": "Type"
+          },
+          "number": {
+            "name": "Number"
+          },
+          "length_km": {
+            "name": "Length (km)"
+          },
+          "condition": {
+            "name": "Condition"
+          },
+          "detail": {
+            "name": "Details"
+          },
+          "features": {
+            "name": "Features"
+          }
         }
       },
       "trails_open": {
-        "name": "Trails open"
+        "name": "Trails open",
+        "state_attributes": {
+          "total": {
+            "name": "Total"
+          },
+          "open_names": {
+            "name": "Open"
+          },
+          "in_preparation_names": {
+            "name": "In preparation"
+          },
+          "closed_names": {
+            "name": "Closed"
+          },
+          "by_type": {
+            "name": "By type"
+          }
+        }
       }
     }
   }

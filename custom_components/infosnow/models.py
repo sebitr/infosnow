@@ -87,8 +87,13 @@ class WeatherStation:
 
 @dataclass(slots=True)
 class ForecastDay:
-    """Forecast for one day, in the words the resort published."""
+    """Forecast for one day.
 
+    The condition comes from the picture, so it does not depend on the language
+    of the resort. The text is what the resort published.
+    """
+
+    condition: str | None
     text: str | None
     temperature: float | None
     temperature_low: float | None

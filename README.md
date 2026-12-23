@@ -33,7 +33,8 @@ in the Marketplace (HACS before Home Assistant 2026.11), with the type **Integra
 | **Practical** | Today's hours, news from the resort |
 | **Every lift and slope** | One status sensor each. They are off at first, because a large resort has hundreds |
 
-What a resort shows depends on what it publishes. [All sensors](docs/sensors.md)
+What a resort shows depends on what it publishes. Everything is available in English,
+French and German. [All sensors](docs/sensors.md)
 
 ## Alerts
 

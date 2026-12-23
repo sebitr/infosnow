@@ -51,6 +51,9 @@ TYPE_RE = re.compile(
     r"/(?:svg/color|anlage/\d+|pisten/\d+)/(\d+)(?:-\d+)?\.(?:gif|svg|png)"
 )
 FORECAST_ICON_RE = re.compile(r"/(?:wetter|weather/meteosrf)/")
+FORECAST_CONDITION_RE = re.compile(
+    r"/(?:wetter/(2|mn/d|srf/\d+)|weather/(meteosrf)/\w+)/(\d+)\.(?:png|svg|gif)"
+)
 STRING_BUILDER_RE = re.compile(r"sb\[sb\.length\]='((?:\\.|[^'\\])*)';", re.DOTALL)
 JS_ESCAPE_RE = re.compile(r"\\(.)", re.DOTALL)
 WHITESPACE_RE = re.compile(r"\s+")
@@ -89,6 +92,48 @@ STATUS_WORDS = {
 STATUS_MAP = {"1": STATUS_OPEN, "2": STATUS_PREPARATION, "3": STATUS_CLOSED}
 # Status texts that add nothing to the status itself.
 PLAIN_STATUS_TEXTS = {"", "open", "in preparation", "closed", "no info"}
+
+# What the numbered weather pictures show. InfoSnow has a set of its own, and uses
+# those of MeteoNews and SRF Meteo. 600 means that there is no forecast.
+_CONDITIONS_INFOSNOW = {
+    601: "sunny",
+    602: "partly_cloudy",
+    603: "cloudy",
+    604: "overcast",
+    605: "fog",
+    606: "snow",
+    607: "rain_and_snow",
+    608: "rain_and_snow",
+    609: "rain",
+    610: "thunderstorm",
+}
+_CONDITIONS_METEONEWS = {
+    1: "sunny",
+    2: "fog",
+    3: "partly_cloudy",
+    4: "cloudy",
+    5: "overcast",
+    6: "overcast",
+    **dict.fromkeys(range(7, 19), "rain"),
+    **dict.fromkeys(range(19, 31), "snow"),
+    **dict.fromkeys(range(31, 43), "rain_and_snow"),
+    **dict.fromkeys(range(43, 55), "thunderstorm"),
+    55: "partly_cloudy",
+    56: "fog",
+}
+_CONDITIONS_SRF = {
+    1: "sunny",
+    2: "fog",
+    3: "partly_cloudy",
+    10: "partly_cloudy",
+    17: "fog",
+    18: "overcast",
+    19: "overcast",
+    **dict.fromkeys((4, 11, 20, 23, 25), "rain"),
+    **dict.fromkeys((6, 13, 21, 24, 27), "snow"),
+    **dict.fromkeys((8, 15, 22, 29), "rain_and_snow"),
+    **dict.fromkeys((5, 7, 9, 12, 14, 16, 26, 28, 30), "thunderstorm"),
+}
 
 TYPE_NAMES = {
     "1": "Pony lift",
@@ -892,14 +937,28 @@ def _forecast_day(node: Tag, source_url: str) -> ForecastDay:
     detail = lines[-1] if lines else ""
     temperatures = [_signed(match) for match in TEMPERATURE_RE.findall(detail)]
     text = re.sub(r"(?:M(?:in|ax)\.\s*)?" + TEMPERATURE_RE.pattern, "", detail)
-    text = text.strip(" /,")
+    text = re.sub(r"°\s*C", "", text).strip(" /,")
     image = node.find("img", src=FORECAST_ICON_RE)
     return ForecastDay(
+        condition=_forecast_condition(image["src"]) if image else None,
         text=text if text and text.lower() != "no info" else None,
         temperature=max(temperatures) if temperatures else None,
         temperature_low=min(temperatures) if len(temperatures) > 1 else None,
         icon_url=urljoin(source_url, image["src"]) if image else None,
     )
+
+
+def _forecast_condition(source: str) -> str | None:
+    """Return what a weather picture shows, or None if it is not a known one."""
+    if (match := FORECAST_CONDITION_RE.search(source)) is None:
+        return None
+    if match[1] == "2":
+        conditions = _CONDITIONS_INFOSNOW
+    elif match[1] == "mn/d":
+        conditions = _CONDITIONS_METEONEWS
+    else:
+        conditions = _CONDITIONS_SRF
+    return conditions.get(int(match[3]))
 
 
 def _avalanche_degree(image: Tag | None) -> int | None:

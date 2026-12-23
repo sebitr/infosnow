@@ -134,13 +134,20 @@ def _forecast_description(index: int, key: str) -> InfoSnowSensorDescription:
         attributes_fn=lambda data: _known(
             temperature=(d := day(data)) and d.temperature,
             temperature_low=d and d.temperature_low,
+            description=d and d.text,
         ),
         picture_fn=lambda data: (d := day(data)) and d.icon_url,
     )
 
 
 def _forecast_text(day: ForecastDay) -> str | None:
-    """Return the forecast in words, or its temperature if that is all there is."""
+    """Return the condition, which has translations.
+
+    A picture that is not known leaves the words of the resort, and without those
+    the temperature.
+    """
+    if day.condition:
+        return day.condition
     if day.text or day.temperature is None:
         return _shorten(day.text)
     return f"{day.temperature:g} °C"
