@@ -1,0 +1,45 @@
+blueprint:
+  name: InfoSnow opening alert
+  description: >-
+    Tells you when a lift, a slope or a connection opens, for example the link to
+    the rest of the 4 Vallées.
+  domain: automation
+  source_url: https://github.com/sebitr/infosnow/blob/main/blueprints/automation/infosnow/opening_alert.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    status_sensors:
+      name: Lifts, slopes or connections
+      description: Sensors that are off by default have to be enabled first.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            integration: infosnow
+            domain: sensor
+            device_class: enum
+    alert_action:
+      name: What to do
+      description: >-
+        Use the variables "title" and "message" in your notification, for example
+        {{ message }}.
+      selector:
+        action:
+
+mode: queued
+max: 100
+
+triggers:
+  # Naming the old states keeps a restart or an outage from counting as an opening.
+  - trigger: state
+    entity_id: !input status_sensors
+    from:
+      - closed
+      - in_preparation
+    to: open
+
+variables:
+  title: "{{ trigger.to_state.name }}"
+  message: "{{ trigger.to_state.name }} is now open."
+
+actions: !input alert_action

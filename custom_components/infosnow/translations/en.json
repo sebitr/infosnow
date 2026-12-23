@@ -1,0 +1,238 @@
+{
+  "title": "InfoSnow",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up InfoSnow",
+        "description": "Choose a ski resort from InfoSnow.",
+        "data": {
+          "resort_id": "Resort",
+          "name": "Display name (optional)"
+        },
+        "data_description": {
+          "name": "Leave empty to use the name of the resort."
+        }
+      },
+      "avalanche": {
+        "title": "Avalanche bulletin",
+        "description": "Choose the warning region for the official SLF avalanche bulletin. Clear the field to go without.",
+        "data": {
+          "slf_region": "SLF warning region"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure InfoSnow",
+        "description": "Change the name or the resort. Choosing another resort removes the sensors of the current one.",
+        "data": {
+          "resort_id": "Resort",
+          "name": "Display name (optional)"
+        },
+        "data_description": {
+          "name": "Leave empty to use the name of the resort."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "InfoSnow cannot be reached.",
+      "invalid_report": "This resort publishes no snow report on InfoSnow at the moment.",
+      "source_missing": "The page this resort is read from cannot be read right now. Nothing was changed. Try again later."
+    },
+    "abort": {
+      "already_configured": "This resort is already set up.",
+      "cannot_load_resorts": "The list of resorts cannot be loaded from InfoSnow.",
+      "reconfigure_successful": "The resort was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "InfoSnow settings",
+        "description": "InfoSnow updates its reports about once an hour, so a short interval gains little.",
+        "data": {
+          "scan_interval": "Polling interval",
+          "slf_region": "SLF warning region"
+        },
+        "data_description": {
+          "slf_region": "Clear the field to go without the avalanche bulletin."
+        }
+      }
+    }
+  },
+  "issues": {
+    "page_unreadable": {
+      "title": "The InfoSnow page of {resort} cannot be read",
+      "description": "The InfoSnow page of {resort} has been unreadable for more than a day, so its sensors are unavailable. The resort may have stopped publishing its report, or InfoSnow changed the page.\n\nCheck whether [the page]({url}) still shows lifts and slopes. If it does and the sensors stay unavailable, remove the resort and add it again: InfoSnow may have moved it to another page."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "ski_area_open": {
+        "name": "Ski area open",
+        "state": {
+          "on": "Open",
+          "off": "Closed"
+        }
+      }
+    },
+    "sensor": {
+      "avalanche_risk_degree": {
+        "name": "Avalanche risk degree"
+      },
+      "cross_country_open": {
+        "name": "Cross-country tracks open"
+      },
+      "cross_country_status": {
+        "name": "Cross-country {name}",
+        "state": {
+          "open": "Open",
+          "in_preparation": "In preparation",
+          "closed": "Closed"
+        }
+      },
+      "forecast_day_after_tomorrow": {
+        "name": "Forecast day after tomorrow"
+      },
+      "forecast_today": {
+        "name": "Forecast today"
+      },
+      "forecast_tomorrow": {
+        "name": "Forecast tomorrow"
+      },
+      "fresh_snow": {
+        "name": "{name} fresh snow"
+      },
+      "funpark_status": {
+        "name": "Snowpark {name}",
+        "state": {
+          "open": "Open",
+          "in_preparation": "In preparation",
+          "closed": "Closed"
+        }
+      },
+      "funparks_open": {
+        "name": "Snowparks open"
+      },
+      "gastronomy_open": {
+        "name": "Restaurants open"
+      },
+      "gastronomy_status": {
+        "name": "Restaurant {name}",
+        "state": {
+          "open": "Open",
+          "in_preparation": "In preparation",
+          "closed": "Closed"
+        }
+      },
+      "last_snowfall": {
+        "name": "Last snowfall"
+      },
+      "lift_status": {
+        "name": "Lift {name}",
+        "state": {
+          "open": "Open",
+          "in_preparation": "In preparation",
+          "closed": "Closed"
+        }
+      },
+      "lifts_open": {
+        "name": "Lifts open"
+      },
+      "link_status": {
+        "name": "Connection {name}",
+        "state": {
+          "open": "Open",
+          "in_preparation": "In preparation",
+          "closed": "Closed"
+        }
+      },
+      "links_open": {
+        "name": "Connections open"
+      },
+      "news": {
+        "name": "News"
+      },
+      "operating_hours": {
+        "name": "Operating hours"
+      },
+      "other_open": {
+        "name": "Other facilities open"
+      },
+      "other_status": {
+        "name": "{name}",
+        "state": {
+          "open": "Open",
+          "in_preparation": "In preparation",
+          "closed": "Closed"
+        }
+      },
+      "parking_open": {
+        "name": "Car parks open"
+      },
+      "parking_status": {
+        "name": "Parking {name}",
+        "state": {
+          "open": "Open",
+          "in_preparation": "In preparation",
+          "closed": "Closed"
+        }
+      },
+      "report_updated": {
+        "name": "Report updated"
+      },
+      "sledge_status": {
+        "name": "Sledge {name}",
+        "state": {
+          "open": "Open",
+          "in_preparation": "In preparation",
+          "closed": "Closed"
+        }
+      },
+      "sledges_open": {
+        "name": "Sledge runs open"
+      },
+      "slf_danger_level": {
+        "name": "SLF avalanche danger"
+      },
+      "slf_new_snow_forecast": {
+        "name": "SLF new snow forecast"
+      },
+      "slope_status": {
+        "name": "Slope {name}",
+        "state": {
+          "open": "Open",
+          "in_preparation": "In preparation",
+          "closed": "Closed"
+        }
+      },
+      "slopes_open": {
+        "name": "Slopes open"
+      },
+      "slopes_open_km": {
+        "name": "Open slope length"
+      },
+      "snow_height": {
+        "name": "{name} snow height"
+      },
+      "station_temperature": {
+        "name": "{name} temperature"
+      },
+      "station_wind_direction": {
+        "name": "{name} wind direction"
+      },
+      "station_wind_speed": {
+        "name": "{name} wind speed"
+      },
+      "trail_status": {
+        "name": "Trail {name}",
+        "state": {
+          "open": "Open",
+          "in_preparation": "In preparation",
+          "closed": "Closed"
+        }
+      },
+      "trails_open": {
+        "name": "Trails open"
+      }
+    }
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "title": "InfoSnow",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer InfoSnow",
+        "description": "Choisissez une station de ski sur InfoSnow.",
+        "data": {
+          "resort_id": "Station",
+          "name": "Nom affiché (facultatif)"
+        },
+        "data_description": {
+          "name": "Laissez vide pour utiliser le nom de la station."
+        }
+      },
+      "avalanche": {
+        "title": "Bulletin d'avalanches",
+        "description": "Choisissez la région d'alerte du bulletin d'avalanches officiel du SLF. Videz le champ pour vous en passer.",
+        "data": {
+          "slf_region": "Région d'alerte SLF"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurer InfoSnow",
+        "description": "Modifiez le nom ou la station. Choisir une autre station supprime les capteurs de la station actuelle.",
+        "data": {
+          "resort_id": "Station",
+          "name": "Nom affiché (facultatif)"
+        },
+        "data_description": {
+          "name": "Laissez vide pour utiliser le nom de la station."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "InfoSnow est injoignable.",
+      "invalid_report": "Cette station ne publie pas de bulletin sur InfoSnow pour le moment.",
+      "source_missing": "La page dont cette station est lue est illisible pour le moment. Rien n'a été modifié. Réessayez plus tard."
+    },
+    "abort": {
+      "already_configured": "Cette station est déjà configurée.",
+      "cannot_load_resorts": "La liste des stations InfoSnow n'a pas pu être chargée.",
+      "reconfigure_successful": "La station a été mise à jour."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paramètres InfoSnow",
+        "description": "InfoSnow met ses bulletins à jour environ une fois par heure : un intervalle court n'apporte pas grand-chose.",
+        "data": {
+          "scan_interval": "Intervalle d'interrogation",
+          "slf_region": "Région d'alerte SLF"
+        },
+        "data_description": {
+          "slf_region": "Videz le champ pour vous passer du bulletin d'avalanches."
+        }
+      }
+    }
+  },
+  "issues": {
+    "page_unreadable": {
+      "title": "La page InfoSnow de {resort} est illisible",
+      "description": "La page InfoSnow de {resort} est illisible depuis plus d'un jour, ses capteurs sont donc indisponibles. La station a peut-être cessé de publier son bulletin, ou InfoSnow a modifié la page.\n\nVérifiez si [la page]({url}) affiche encore des remontées et des pistes. Si oui et que les capteurs restent indisponibles, supprimez la station et ajoutez-la à nouveau : InfoSnow l'a peut-être déplacée sur une autre page."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "ski_area_open": {
+        "name": "Domaine skiable ouvert",
+        "state": {
+          "on": "Ouvert",
+          "off": "Fermé"
+        }
+      }
+    },
+    "sensor": {
+      "avalanche_risk_degree": {
+        "name": "Degré de risque d'avalanche"
+      },
+      "cross_country_open": {
+        "name": "Pistes de fond ouvertes"
+      },
+      "cross_country_status": {
+        "name": "Ski de fond {name}",
+        "state": {
+          "open": "Ouvert",
+          "in_preparation": "En préparation",
+          "closed": "Fermé"
+        }
+      },
+      "forecast_day_after_tomorrow": {
+        "name": "Prévisions après-demain"
+      },
+      "forecast_today": {
+        "name": "Prévisions aujourd'hui"
+      },
+      "forecast_tomorrow": {
+        "name": "Prévisions demain"
+      },
+      "fresh_snow": {
+        "name": "{name} neige fraîche"
+      },
+      "funpark_status": {
+        "name": "Snowpark {name}",
+        "state": {
+          "open": "Ouvert",
+          "in_preparation": "En préparation",
+          "closed": "Fermé"
+        }
+      },
+      "funparks_open": {
+        "name": "Snowparks ouverts"
+      },
+      "gastronomy_open": {
+        "name": "Restaurants ouverts"
+      },
+      "gastronomy_status": {
+        "name": "Restaurant {name}",
+        "state": {
+          "open": "Ouvert",
+          "in_preparation": "En préparation",
+          "closed": "Fermé"
+        }
+      },
+      "last_snowfall": {
+        "name": "Dernière chute de neige"
+      },
+      "lift_status": {
+        "name": "Remontée {name}",
+        "state": {
+          "open": "Ouvert",
+          "in_preparation": "En préparation",
+          "closed": "Fermé"
+        }
+      },
+      "lifts_open": {
+        "name": "Remontées ouvertes"
+      },
+      "link_status": {
+        "name": "Liaison {name}",
+        "state": {
+          "open": "Ouvert",
+          "in_preparation": "En préparation",
+          "closed": "Fermé"
+        }
+      },
+      "links_open": {
+        "name": "Liaisons ouvertes"
+      },
+      "news": {
+        "name": "Actualités"
+      },
+      "operating_hours": {
+        "name": "Horaires d'exploitation"
+      },
+      "other_open": {
+        "name": "Autres installations ouvertes"
+      },
+      "other_status": {
+        "name": "{name}",
+        "state": {
+          "open": "Ouvert",
+          "in_preparation": "En préparation",
+          "closed": "Fermé"
+        }
+      },
+      "parking_open": {
+        "name": "Parkings ouverts"
+      },
+      "parking_status": {
+        "name": "Parking {name}",
+        "state": {
+          "open": "Ouvert",
+          "in_preparation": "En préparation",
+          "closed": "Fermé"
+        }
+      },
+      "report_updated": {
+        "name": "Bulletin mis à jour"
+      },
+      "sledge_status": {
+        "name": "Luge {name}",
+        "state": {
+          "open": "Ouvert",
+          "in_preparation": "En préparation",
+          "closed": "Fermé"
+        }
+      },
+      "sledges_open": {
+        "name": "Pistes de luge ouvertes"
+      },
+      "slf_danger_level": {
+        "name": "Danger d'avalanche SLF"
+      },
+      "slf_new_snow_forecast": {
+        "name": "Neige fraîche prévue SLF"
+      },
+      "slope_status": {
+        "name": "Piste {name}",
+        "state": {
+          "open": "Ouvert",
+          "in_preparation": "En préparation",
+          "closed": "Fermé"
+        }
+      },
+      "slopes_open": {
+        "name": "Pistes ouvertes"
+      },
+      "slopes_open_km": {
+        "name": "Longueur de pistes ouvertes"
+      },
+      "snow_height": {
+        "name": "{name} hauteur de neige"
+      },
+      "station_temperature": {
+        "name": "Température {name}"
+      },
+      "station_wind_direction": {
+        "name": "Direction du vent {name}"
+      },
+      "station_wind_speed": {
+        "name": "Vitesse du vent {name}"
+      },
+      "trail_status": {
+        "name": "Sentier {name}",
+        "state": {
+          "open": "Ouvert",
+          "in_preparation": "En préparation",
+          "closed": "Fermé"
+        }
+      },
+      "trails_open": {
+        "name": "Sentiers ouverts"
+      }
+    }
+  }
+}

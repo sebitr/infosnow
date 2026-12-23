@@ -1,0 +1,12 @@
+{
+  "domain": "infosnow",
+  "name": "InfoSnow",
+  "codeowners": ["@sebitr"],
+  "config_flow": true,
+  "documentation": "https://github.com/sebitr/infosnow",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/sebitr/infosnow/issues",
+  "requirements": ["beautifulsoup4>=4.12.0,<5.0"],
+  "version": "1.1.0"
+}

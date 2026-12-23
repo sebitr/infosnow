@@ -1,0 +1,97 @@
+blueprint:
+  name: InfoSnow powder alert
+  description: >-
+    Checks the fresh snow at a set time, and tells you when there is enough of it.
+    The message includes the avalanche danger and the number of open lifts, if you
+    choose those sensors.
+  domain: automation
+  source_url: https://github.com/sebitr/infosnow/blob/main/blueprints/automation/infosnow/powder_alert.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    snow:
+      name: Snow
+      icon: mdi:snowflake
+      input:
+        snow_sensors:
+          name: Fresh snow sensors
+          description: >-
+            One or more "fresh snow" sensors. The highest value counts. For an alert
+            the evening before, choose the "SLF new snow forecast" sensor instead.
+          selector:
+            entity:
+              multiple: true
+              filter:
+                integration: infosnow
+                domain: sensor
+        threshold:
+          name: Fresh snow needed
+          default: 15
+          selector:
+            number:
+              min: 1
+              max: 100
+              unit_of_measurement: cm
+              mode: slider
+        check_time:
+          name: Time of the check
+          default: "07:15:00"
+          selector:
+            time:
+    message:
+      name: Message
+      icon: mdi:message-text
+      input:
+        avalanche_sensor:
+          name: Avalanche danger sensor
+          description: Optional.
+          default: []
+          selector:
+            entity:
+              filter:
+                integration: infosnow
+                domain: sensor
+        lifts_sensor:
+          name: Open lifts sensor
+          description: Optional.
+          default: []
+          selector:
+            entity:
+              filter:
+                integration: infosnow
+                domain: sensor
+        alert_action:
+          name: What to do
+          description: >-
+            Use the variables "title" and "message" in your notification, for example
+            {{ message }}.
+          selector:
+            action:
+
+mode: single
+
+variables:
+  snow_sensors: !input snow_sensors
+  threshold: !input threshold
+  avalanche_sensor: !input avalanche_sensor
+  lifts_sensor: !input lifts_sensor
+  fresh_snow: "{{ snow_sensors | map('states') | map('int', 0) | max }}"
+  title: "Powder: {{ fresh_snow }} cm of fresh snow"
+  message: >-
+    {{ fresh_snow }} cm of fresh snow.
+    {%- if avalanche_sensor and has_value(avalanche_sensor) %}
+    Avalanche danger {{ states(avalanche_sensor) }} of 5.
+    {%- endif %}
+    {%- if lifts_sensor and has_value(lifts_sensor) %}
+    {{ states(lifts_sensor) }} of {{ state_attr(lifts_sensor, 'total') }} lifts open.
+    {%- endif %}
+
+triggers:
+  - trigger: time
+    at: !input check_time
+
+conditions:
+  - condition: template
+    value_template: "{{ fresh_snow >= threshold }}"
+
+actions: !input alert_action

@@ -1,0 +1,160 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "ski_area_open": {
+        "default": "mdi:gondola"
+      }
+    },
+    "sensor": {
+      "avalanche_risk_degree": {
+        "default": "mdi:snowflake-alert"
+      },
+      "cross_country_open": {
+        "default": "mdi:ski-cross-country"
+      },
+      "cross_country_status": {
+        "default": "mdi:help-circle-outline",
+        "state": {
+          "open": "mdi:check-circle",
+          "in_preparation": "mdi:progress-clock",
+          "closed": "mdi:close-circle"
+        }
+      },
+      "forecast_day_after_tomorrow": {
+        "default": "mdi:weather-partly-cloudy"
+      },
+      "forecast_today": {
+        "default": "mdi:weather-partly-cloudy"
+      },
+      "forecast_tomorrow": {
+        "default": "mdi:weather-partly-cloudy"
+      },
+      "fresh_snow": {
+        "default": "mdi:snowflake"
+      },
+      "funpark_status": {
+        "default": "mdi:help-circle-outline",
+        "state": {
+          "open": "mdi:check-circle",
+          "in_preparation": "mdi:progress-clock",
+          "closed": "mdi:close-circle"
+        }
+      },
+      "funparks_open": {
+        "default": "mdi:snowboard"
+      },
+      "gastronomy_open": {
+        "default": "mdi:silverware-fork-knife"
+      },
+      "gastronomy_status": {
+        "default": "mdi:help-circle-outline",
+        "state": {
+          "open": "mdi:check-circle",
+          "in_preparation": "mdi:progress-clock",
+          "closed": "mdi:close-circle"
+        }
+      },
+      "last_snowfall": {
+        "default": "mdi:weather-snowy"
+      },
+      "lift_status": {
+        "default": "mdi:help-circle-outline",
+        "state": {
+          "open": "mdi:check-circle",
+          "in_preparation": "mdi:progress-clock",
+          "closed": "mdi:close-circle"
+        }
+      },
+      "lifts_open": {
+        "default": "mdi:gondola"
+      },
+      "link_status": {
+        "default": "mdi:help-circle-outline",
+        "state": {
+          "open": "mdi:check-circle",
+          "in_preparation": "mdi:progress-clock",
+          "closed": "mdi:close-circle"
+        }
+      },
+      "links_open": {
+        "default": "mdi:transit-connection-variant"
+      },
+      "news": {
+        "default": "mdi:newspaper"
+      },
+      "operating_hours": {
+        "default": "mdi:clock-outline"
+      },
+      "other_open": {
+        "default": "mdi:map-marker-check"
+      },
+      "other_status": {
+        "default": "mdi:help-circle-outline",
+        "state": {
+          "open": "mdi:check-circle",
+          "in_preparation": "mdi:progress-clock",
+          "closed": "mdi:close-circle"
+        }
+      },
+      "parking_open": {
+        "default": "mdi:parking"
+      },
+      "parking_status": {
+        "default": "mdi:help-circle-outline",
+        "state": {
+          "open": "mdi:check-circle",
+          "in_preparation": "mdi:progress-clock",
+          "closed": "mdi:close-circle"
+        }
+      },
+      "report_updated": {
+        "default": "mdi:update"
+      },
+      "sledge_status": {
+        "default": "mdi:help-circle-outline",
+        "state": {
+          "open": "mdi:check-circle",
+          "in_preparation": "mdi:progress-clock",
+          "closed": "mdi:close-circle"
+        }
+      },
+      "sledges_open": {
+        "default": "mdi:snowmobile"
+      },
+      "slf_danger_level": {
+        "default": "mdi:snowflake-alert"
+      },
+      "slf_new_snow_forecast": {
+        "default": "mdi:weather-snowy-heavy"
+      },
+      "slope_status": {
+        "default": "mdi:help-circle-outline",
+        "state": {
+          "open": "mdi:check-circle",
+          "in_preparation": "mdi:progress-clock",
+          "closed": "mdi:close-circle"
+        }
+      },
+      "slopes_open": {
+        "default": "mdi:ski"
+      },
+      "slopes_open_km": {
+        "default": "mdi:slope-downhill"
+      },
+      "snow_height": {
+        "default": "mdi:snowflake"
+      },
+      "trail_status": {
+        "default": "mdi:help-circle-outline",
+        "state": {
+          "open": "mdi:check-circle",
+          "in_preparation": "mdi:progress-clock",
+          "closed": "mdi:close-circle"
+        }
+      },
+      "trails_open": {
+        "default": "mdi:hiking"
+      }
+    }
+  }
+}
