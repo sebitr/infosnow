@@ -1,0 +1,99 @@
+blueprint:
+  name: InfoSnow wind alert
+  description: >-
+    Tells you when the wind gets strong, because lifts may close soon. You get one
+    message a day at most.
+  domain: automation
+  source_url: https://github.com/sebitr/infosnow/blob/main/blueprints/automation/infosnow/wind_alert.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    wind_sensors:
+      name: Wind speed sensors
+      description: >-
+        One or more stations. The strongest wind counts. Check first that the value of
+        the station changes, because some stop reporting.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            integration: infosnow
+            domain: sensor
+            device_class: wind_speed
+    threshold:
+      name: Wind speed
+      description: In the unit that your sensors show.
+      default: 50
+      selector:
+        number:
+          min: 1
+          max: 200
+          mode: slider
+    when:
+      name: When
+      icon: mdi:clock-outline
+      input:
+        start_time:
+          name: Watch from
+          default: "07:30:00"
+          selector:
+            time:
+        end_time:
+          name: Watch until
+          default: "15:30:00"
+          selector:
+            time:
+        only_if:
+          name: Only if
+          description: Optional, for example only when you are not at home.
+          default: []
+          selector:
+            condition:
+    alert_action:
+      name: What to do
+      description: >-
+        Use the variables "title" and "message" in your notification, for example
+        {{ message }}.
+      selector:
+        action:
+
+mode: single
+max_exceeded: silent
+
+variables:
+  wind_sensors: !input wind_sensors
+  threshold: !input threshold
+  wind: "{{ wind_sensors | map('states') | map('float', 0) | max }}"
+  station: >-
+    {% for sensor in wind_sensors if states(sensor) | float(0) == wind -%}
+      {% if loop.first %}{{ sensor }}{% endif %}
+    {%- endfor %}
+  title: "Strong wind: {{ wind | round }} {{ state_attr(station, 'unit_of_measurement') }}"
+  message: >-
+    {{ state_attr(station, 'friendly_name') }}:
+    {{ wind | round }} {{ state_attr(station, 'unit_of_measurement') }}.
+    Lifts may close.
+
+triggers:
+  - trigger: state
+    entity_id: !input wind_sensors
+    to:
+  # The wind may already be strong when the day starts.
+  - trigger: time
+    at: !input start_time
+
+conditions:
+  - condition: time
+    after: !input start_time
+    before: !input end_time
+  - condition: template
+    value_template: "{{ wind >= threshold }}"
+  - alias: Not yet today
+    condition: template
+    value_template: >-
+      {{ this.attributes.last_triggered is none
+         or this.attributes.last_triggered < today_at() }}
+  - condition: and
+    conditions: !input only_if
+
+actions: !input alert_action

@@ -1,0 +1,70 @@
+blueprint:
+  name: InfoSnow avalanche alert
+  description: >-
+    Tells you when the avalanche danger rises to a level you choose, or above it. This
+    does not replace the avalanche bulletin.
+  domain: automation
+  source_url: https://github.com/sebitr/infosnow/blob/main/blueprints/automation/infosnow/avalanche_alert.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    avalanche_sensor:
+      name: Avalanche danger sensor
+      description: Choose the "SLF avalanche danger" sensor.
+      selector:
+        entity:
+          filter:
+            integration: infosnow
+            domain: sensor
+    level:
+      name: From level
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 5
+          mode: slider
+    only_if:
+      name: Only if
+      description: Optional, for example only when you are at the chalet.
+      default: []
+      selector:
+        condition:
+    alert_action:
+      name: What to do
+      description: >-
+        Use the variables "title" and "message" in your notification, for example
+        {{ message }}. The variable "bulletin_url" is the address of the bulletin.
+      selector:
+        action:
+
+mode: queued
+
+variables:
+  level: !input level
+  danger: "{{ trigger.to_state.state | int(0) }}"
+  previous: "{{ trigger.from_state.state | int(0) if trigger.from_state else 0 }}"
+  details: "{{ trigger.to_state.attributes }}"
+  bulletin_url: "{{ details.bulletin_url | default('') }}"
+  title: "Avalanche danger {{ danger }} of 5"
+  message: >-
+    The avalanche danger
+    {{ 'rose from ' ~ previous ~ ' to' if previous else 'is' }} {{ danger }} of 5
+    {%- if details.region | default(none) %} in {{ details.region }}{% endif %}
+    {%- if details.above_elevation_m | default(none) %}, especially above
+    {{ details.above_elevation_m }} m{% endif %}. Read the bulletin before you go.
+
+triggers:
+  - trigger: state
+    entity_id: !input avalanche_sensor
+    to:
+
+conditions:
+  # After an outage the previous level is unknown. Telling you twice is better than
+  # missing a rise.
+  - condition: template
+    value_template: "{{ danger >= level and danger > previous }}"
+  - condition: and
+    conditions: !input only_if
+
+actions: !input alert_action

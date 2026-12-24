@@ -1,0 +1,91 @@
+blueprint:
+  name: InfoSnow last lifts reminder
+  description: >-
+    Reminds you some time before the ski area closes, and tells you whether the
+    connections you need are still open.
+  domain: automation
+  source_url: https://github.com/sebitr/infosnow/blob/main/blueprints/automation/infosnow/last_lifts_reminder.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    hours_sensor:
+      name: Operating hours sensor
+      selector:
+        entity:
+          filter:
+            integration: infosnow
+            domain: sensor
+    minutes_before:
+      name: How long before closing
+      description: >-
+        Connections often stop half an hour before the official closing time, so leave
+        yourself enough time.
+      default: 60
+      selector:
+        number:
+          min: 10
+          max: 240
+          step: 5
+          unit_of_measurement: min
+    status_sensors:
+      name: Connections or lifts you need
+      description: Optional. The message says whether each one is open.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            integration: infosnow
+            domain: sensor
+            device_class: enum
+    only_if:
+      name: Only if
+      description: Optional, for example only when you are not at home.
+      default: []
+      selector:
+        condition:
+    alert_action:
+      name: What to do
+      description: >-
+        Use the variables "title" and "message" in your notification, for example
+        {{ message }}.
+      selector:
+        action:
+
+mode: single
+
+trigger_variables:
+  hours_sensor: !input hours_sensor
+  minutes_before: !input minutes_before
+
+variables:
+  status_sensors: !input status_sensors
+  closes: "{{ state_attr(hours_sensor, 'closes') }}"
+  title: "The ski area closes at {{ closes }}"
+  message: >-
+    {% set names = {'open': 'open', 'closed': 'closed', 'in_preparation': 'not open'} %}
+    {%- for sensor in status_sensors %}
+    {{- state_attr(sensor, 'friendly_name') or sensor }}:
+    {{ names.get(states(sensor), 'unknown') }}.
+    {% endfor -%}
+    Time to head back.
+
+triggers:
+  - trigger: template
+    value_template: >-
+      {% set closes = state_attr(hours_sensor, 'closes') %}
+      {{ closes is string
+         and today_at(closes) - timedelta(minutes=minutes_before | int)
+             <= now() < today_at(closes) }}
+
+conditions:
+  # The trigger can fire again after a restart.
+  - alias: Not yet today
+    condition: template
+    value_template: >-
+      {{ this.attributes.last_triggered is none
+         or this.attributes.last_triggered < today_at() }}
+  - condition: and
+    conditions: !input only_if
+
+actions: !input alert_action

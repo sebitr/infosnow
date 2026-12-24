@@ -1,0 +1,113 @@
+blueprint:
+  name: InfoSnow closing alert
+  description: >-
+    Tells you when a lift, a slope or a connection stops during the day, for example
+    the link you need to get home. Short stops and the normal closing in the evening
+    are left out.
+  domain: automation
+  source_url: https://github.com/sebitr/infosnow/blob/main/blueprints/automation/infosnow/closing_alert.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    status_sensors:
+      name: Lifts, slopes or connections
+      description: >-
+        Choose the few you depend on, because each one sends its own message. Sensors
+        that are off by default have to be enabled first.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            integration: infosnow
+            domain: sensor
+            device_class: enum
+    when:
+      name: When
+      icon: mdi:clock-outline
+      input:
+        stopped_for:
+          name: Stopped for
+          description: >-
+            Shorter stops are ignored. Resorts are read every 10 minutes, so 0 tells
+            you about every stop that InfoSnow shows.
+          default: 15
+          selector:
+            number:
+              min: 0
+              max: 120
+              step: 5
+              unit_of_measurement: min
+        start_time:
+          name: Watch from
+          default: "09:00:00"
+          selector:
+            time:
+        end_time:
+          name: Watch until
+          description: >-
+            Choose a time before the normal closing. Connections often stop half an hour
+            before the official end of the day.
+          default: "15:30:00"
+          selector:
+            time:
+        only_if:
+          name: Only if
+          description: Optional, for example only when you are not at home.
+          default: []
+          selector:
+            condition:
+    alert_action:
+      name: What to do
+      description: >-
+        Use the variables "title" and "message" in your notification, for example
+        {{ message }}.
+      selector:
+        action:
+
+mode: parallel
+max: 100
+
+variables:
+  stopped_for: !input stopped_for
+
+triggers:
+  # An outage of the page can hide a closing, so it is followed up as well.
+  - trigger: state
+    entity_id: !input status_sensors
+    from: open
+    to:
+      - closed
+      - in_preparation
+      - unavailable
+      - unknown
+
+conditions:
+  - condition: time
+    after: !input start_time
+    before: !input end_time
+  - condition: and
+    conditions: !input only_if
+
+actions:
+  - alias: Wait for the end of an outage
+    wait_template: >-
+      {{ states(trigger.entity_id) in ['open', 'in_preparation', 'closed'] }}
+    timeout:
+      hours: 2
+    continue_on_timeout: false
+  - alias: Give it time to open again
+    wait_template: "{{ is_state(trigger.entity_id, 'open') }}"
+    timeout:
+      minutes: "{{ stopped_for }}"
+  - condition: template
+    value_template: "{{ not is_state(trigger.entity_id, 'open') }}"
+  - variables:
+      name: "{{ trigger.to_state.name }}"
+      since: "{{ (trigger.to_state.last_changed | as_local).strftime('%H:%M') }}"
+      title: "{{ name }}"
+      message: >-
+        {{ name }}
+        {{ 'is closed' if is_state(trigger.entity_id, 'closed') else 'has stopped' }}.
+        It was last open at about {{ since }}.
+  - choose: []
+    default: !input alert_action

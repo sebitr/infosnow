@@ -38,8 +38,9 @@ French and German. [All sensors](docs/sensors.md)
 
 ## Alerts
 
-Two blueprints are included: one tells you in the morning when there is enough fresh
-snow, the other when a lift, slope or connection opens. [Set up an alert](docs/alerts.md)
+Six blueprints are included. They tell you when there is enough fresh snow, when a lift,
+slope or connection opens or stops, when the wind gets strong, when the avalanche danger
+rises, and when it is time for the last lifts. [Set up an alert](docs/alerts.md)
 
 ## Wrong values are worse than none
 
