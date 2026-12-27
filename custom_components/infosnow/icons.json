@@ -16,11 +16,11 @@
         "default": "mdi:ski-cross-country"
       },
       "cross_country_status": {
-        "default": "mdi:help-circle-outline",
+        "default": "mdi:ski-cross-country",
         "state": {
-          "open": "mdi:check-circle",
           "in_preparation": "mdi:progress-clock",
-          "closed": "mdi:close-circle"
+          "closed": "mdi:close-circle",
+          "unknown": "mdi:help-circle-outline"
         }
       },
       "forecast_day_after_tomorrow": {
@@ -36,11 +36,11 @@
         "default": "mdi:snowflake"
       },
       "funpark_status": {
-        "default": "mdi:help-circle-outline",
+        "default": "mdi:snowboard",
         "state": {
-          "open": "mdi:check-circle",
           "in_preparation": "mdi:progress-clock",
-          "closed": "mdi:close-circle"
+          "closed": "mdi:close-circle",
+          "unknown": "mdi:help-circle-outline"
         }
       },
       "funparks_open": {
@@ -50,33 +50,33 @@
         "default": "mdi:silverware-fork-knife"
       },
       "gastronomy_status": {
-        "default": "mdi:help-circle-outline",
+        "default": "mdi:silverware-fork-knife",
         "state": {
-          "open": "mdi:check-circle",
           "in_preparation": "mdi:progress-clock",
-          "closed": "mdi:close-circle"
+          "closed": "mdi:close-circle",
+          "unknown": "mdi:help-circle-outline"
         }
       },
       "last_snowfall": {
         "default": "mdi:weather-snowy"
       },
       "lift_status": {
-        "default": "mdi:help-circle-outline",
+        "default": "mdi:gondola",
         "state": {
-          "open": "mdi:check-circle",
           "in_preparation": "mdi:progress-clock",
-          "closed": "mdi:close-circle"
+          "closed": "mdi:close-circle",
+          "unknown": "mdi:help-circle-outline"
         }
       },
       "lifts_open": {
         "default": "mdi:gondola"
       },
       "link_status": {
-        "default": "mdi:help-circle-outline",
+        "default": "mdi:transit-connection-variant",
         "state": {
-          "open": "mdi:check-circle",
           "in_preparation": "mdi:progress-clock",
-          "closed": "mdi:close-circle"
+          "closed": "mdi:close-circle",
+          "unknown": "mdi:help-circle-outline"
         }
       },
       "links_open": {
@@ -95,22 +95,22 @@
         "default": "mdi:map-marker-check"
       },
       "other_status": {
-        "default": "mdi:help-circle-outline",
+        "default": "mdi:map-marker",
         "state": {
-          "open": "mdi:check-circle",
           "in_preparation": "mdi:progress-clock",
-          "closed": "mdi:close-circle"
+          "closed": "mdi:close-circle",
+          "unknown": "mdi:help-circle-outline"
         }
       },
       "parking_open": {
         "default": "mdi:parking"
       },
       "parking_status": {
-        "default": "mdi:help-circle-outline",
+        "default": "mdi:parking",
         "state": {
-          "open": "mdi:check-circle",
           "in_preparation": "mdi:progress-clock",
-          "closed": "mdi:close-circle"
+          "closed": "mdi:close-circle",
+          "unknown": "mdi:help-circle-outline"
         }
       },
       "report_updated": {
@@ -120,15 +120,15 @@
         "default": "mdi:snowflake"
       },
       "sledge_status": {
-        "default": "mdi:help-circle-outline",
+        "default": "mdi:sledding",
         "state": {
-          "open": "mdi:check-circle",
           "in_preparation": "mdi:progress-clock",
-          "closed": "mdi:close-circle"
+          "closed": "mdi:close-circle",
+          "unknown": "mdi:help-circle-outline"
         }
       },
       "sledges_open": {
-        "default": "mdi:snowmobile"
+        "default": "mdi:sledding"
       },
       "slf_danger_level": {
         "default": "mdi:snowflake-alert"
@@ -137,11 +137,11 @@
         "default": "mdi:weather-snowy-heavy"
       },
       "slope_status": {
-        "default": "mdi:help-circle-outline",
+        "default": "mdi:ski",
         "state": {
-          "open": "mdi:check-circle",
           "in_preparation": "mdi:progress-clock",
-          "closed": "mdi:close-circle"
+          "closed": "mdi:close-circle",
+          "unknown": "mdi:help-circle-outline"
         }
       },
       "slopes_open": {
@@ -154,11 +154,11 @@
         "default": "mdi:snowflake"
       },
       "trail_status": {
-        "default": "mdi:help-circle-outline",
+        "default": "mdi:hiking",
         "state": {
-          "open": "mdi:check-circle",
           "in_preparation": "mdi:progress-clock",
-          "closed": "mdi:close-circle"
+          "closed": "mdi:close-circle",
+          "unknown": "mdi:help-circle-outline"
         }
       },
       "trails_open": {
