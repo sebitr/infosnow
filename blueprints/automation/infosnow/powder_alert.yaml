@@ -17,7 +17,8 @@ blueprint:
           name: Fresh snow sensors
           description: >-
             One or more "fresh snow" sensors. The highest value counts. For an alert
-            the evening before, choose the "SLF new snow forecast" sensor instead.
+            the evening before, choose the "SLF new snow forecast" sensor instead. Only
+            Swiss resorts have it.
           selector:
             entity:
               multiple: true
@@ -35,6 +36,9 @@ blueprint:
               mode: slider
         check_time:
           name: Time of the check
+          description: >-
+            Outside Switzerland, choose 9:30 Central European Time or later. An earlier
+            check can use the values of the day before.
           default: "07:15:00"
           selector:
             time:
