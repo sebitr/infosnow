@@ -8,7 +8,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import InfoSnowConfigEntry, InfoSnowCoordinator
 from .entity import InfoSnowEntity
-from .models import LIFTS
+from .models import LIFTS, SLOPES, STATUS_OPEN
 
 PARALLEL_UPDATES = 0
 
@@ -24,7 +24,10 @@ async def async_setup_entry(
 
 
 class InfoSnowOpenSensor(InfoSnowEntity, BinarySensorEntity):
-    """Whether at least one lift is running."""
+    """Whether people can ski: a lift is running, and a slope is open.
+
+    A lift alone is not enough. Some also serve a village, and run until midnight.
+    """
 
     _attr_translation_key = "ski_area_open"
 
@@ -38,5 +41,19 @@ class InfoSnowOpenSensor(InfoSnowEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool | None:
-        count = self.coordinator.data.totals[LIFTS].open
-        return None if count is None else count > 0
+        data = self.coordinator.data
+        lifts = data.totals[LIFTS].open
+        if not lifts:
+            return None if lifts is None else False
+        totals = data.totals.get(SLOPES)
+        slopes = totals.open if totals else None
+        if SLOPES not in data.items:
+            # LiftRadar can give the count without the list.
+            return slopes is None or slopes > 0
+        statuses = {slope.status for slope in data.items[SLOPES].values()}
+        if not any(statuses):
+            # The resort never says whether its slopes are open.
+            return True
+        if totals is None:
+            return STATUS_OPEN in statuses
+        return None if slopes is None else slopes > 0

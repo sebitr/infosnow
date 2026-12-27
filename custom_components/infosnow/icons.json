@@ -6,6 +6,9 @@
       }
     },
     "sensor": {
+      "avalanche_danger": {
+        "default": "mdi:snowflake-alert"
+      },
       "avalanche_risk_degree": {
         "default": "mdi:snowflake-alert"
       },
@@ -79,6 +82,9 @@
       "links_open": {
         "default": "mdi:transit-connection-variant"
       },
+      "mountain_snow_height": {
+        "default": "mdi:snowflake"
+      },
       "news": {
         "default": "mdi:newspaper"
       },
@@ -109,6 +115,9 @@
       },
       "report_updated": {
         "default": "mdi:update"
+      },
+      "resort_fresh_snow": {
+        "default": "mdi:snowflake"
       },
       "sledge_status": {
         "default": "mdi:help-circle-outline",
@@ -154,6 +163,9 @@
       },
       "trails_open": {
         "default": "mdi:hiking"
+      },
+      "valley_snow_height": {
+        "default": "mdi:snowflake"
       }
     }
   }

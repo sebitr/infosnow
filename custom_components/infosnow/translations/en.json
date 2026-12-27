@@ -4,7 +4,14 @@
     "step": {
       "user": {
         "title": "Set up InfoSnow",
-        "description": "Choose a ski resort from InfoSnow.",
+        "description": "InfoSnow covers Switzerland. Resorts in other countries come from LiftRadar, which updates about three times a day.",
+        "data": {
+          "country": "Country"
+        }
+      },
+      "resort": {
+        "title": "Choose the resort",
+        "description": "Choose a ski resort from {source}.",
         "data": {
           "resort_id": "Resort",
           "name": "Display name (optional)"
@@ -33,13 +40,13 @@
       }
     },
     "error": {
-      "cannot_connect": "InfoSnow cannot be reached.",
-      "invalid_report": "This resort publishes no snow report on InfoSnow at the moment.",
+      "cannot_connect": "{source} cannot be reached.",
+      "invalid_report": "This resort publishes no snow report on {source} at the moment.",
       "source_missing": "The page this resort is read from cannot be read right now. Nothing was changed. Try again later."
     },
     "abort": {
       "already_configured": "This resort is already set up.",
-      "cannot_load_resorts": "The list of resorts cannot be loaded from InfoSnow.",
+      "cannot_load_resorts": "The list of resorts cannot be loaded from {source}.",
       "reconfigure_successful": "The resort was updated."
     }
   },
@@ -62,6 +69,10 @@
     "page_unreadable": {
       "title": "The InfoSnow page of {resort} cannot be read",
       "description": "The InfoSnow page of {resort} has been unreadable for more than a day, so its sensors are unavailable. The resort may have stopped publishing its report, or InfoSnow changed the page.\n\nCheck whether [the page]({url}) still shows lifts and slopes. If it does and the sensors stay unavailable, remove the resort and add it again: InfoSnow may have moved it to another page."
+    },
+    "report_missing": {
+      "title": "LiftRadar has no report for {resort}",
+      "description": "LiftRadar has had no readable report for {resort} for more than a day, so its sensors are unavailable.\n\nCheck whether [LiftRadar]({url}) still lists the resort. If it does and the sensors stay unavailable, remove the resort and add it again: LiftRadar may have given it another name."
     }
   },
   "entity": {
@@ -75,6 +86,58 @@
       }
     },
     "sensor": {
+      "avalanche_danger": {
+        "name": "Avalanche danger",
+        "state_attributes": {
+          "level_name": {
+            "name": "Level",
+            "state": {
+              "low": "Low",
+              "moderate": "Moderate",
+              "considerable": "Considerable",
+              "high": "High",
+              "very_high": "Very high"
+            }
+          },
+          "level_with_subdivision": {
+            "name": "Detailed level"
+          },
+          "problems": {
+            "name": "Avalanche problems",
+            "state": {
+              "new_snow": "New snow",
+              "wind_slab": "Wind slab",
+              "persistent_weak_layers": "Persistent weak layers",
+              "wet_snow": "Wet snow",
+              "gliding_snow": "Gliding snow",
+              "cornices": "Cornices",
+              "favourable_situation": "Favourable situation",
+              "no_distinct_avalanche_problem": "No distinct avalanche problem"
+            }
+          },
+          "aspects": {
+            "name": "Aspects"
+          },
+          "above_elevation_m": {
+            "name": "Above (m)"
+          },
+          "region": {
+            "name": "Warning region"
+          },
+          "region_id": {
+            "name": "Region ID"
+          },
+          "valid_from": {
+            "name": "Valid from"
+          },
+          "valid_to": {
+            "name": "Valid until"
+          },
+          "bulletin_url": {
+            "name": "Bulletin"
+          }
+        }
+      },
       "avalanche_risk_degree": {
         "name": "Avalanche risk degree",
         "state_attributes": {
@@ -445,6 +508,9 @@
           }
         }
       },
+      "mountain_snow_height": {
+        "name": "Snow height on the mountain"
+      },
       "news": {
         "name": "News",
         "state_attributes": {
@@ -577,6 +643,9 @@
       },
       "report_updated": {
         "name": "Report updated"
+      },
+      "resort_fresh_snow": {
+        "name": "Fresh snow"
       },
       "sledge_status": {
         "name": "Sledge {name}",
@@ -863,6 +932,9 @@
             "name": "By type"
           }
         }
+      },
+      "valley_snow_height": {
+        "name": "Snow height in the valley"
       }
     }
   }

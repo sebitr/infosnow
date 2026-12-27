@@ -1,0 +1,289 @@
+blueprint:
+  name: InfoSnow morning report
+  description: >-
+    Sends one message in the morning with the fresh snow, the avalanche danger, the
+    open lifts and the weather. You only get it on days that matter: fresh snow, a
+    higher avalanche danger, strong wind or few open lifts. You can also get it every
+    day.
+  domain: automation
+  source_url: https://github.com/sebitr/infosnow/blob/main/blueprints/automation/infosnow/morning_report.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    sensors:
+      name: Sensors
+      icon: mdi:snowflake
+      description: All are optional. The report leaves out what you do not choose.
+      input:
+        snow_sensors:
+          name: Fresh snow sensors
+          description: One or more places. The highest value counts.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                integration: infosnow
+                domain: sensor
+        avalanche_sensor:
+          name: Avalanche danger sensor
+          default: []
+          selector:
+            entity:
+              filter:
+                integration: infosnow
+                domain: sensor
+        wind_sensors:
+          name: Wind speed sensors
+          description: >-
+            One or more stations. The strongest wind counts. Check first that the value
+            of the station changes, because some stop reporting.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                integration: infosnow
+                domain: sensor
+                device_class: wind_speed
+        lifts_sensors:
+          name: Open lifts sensors
+          description: One for each ski area. They are added up.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                integration: infosnow
+                domain: sensor
+        temperature_sensor:
+          name: Temperature sensor
+          default: []
+          selector:
+            entity:
+              filter:
+                integration: infosnow
+                domain: sensor
+                device_class: temperature
+        forecast_sensor:
+          name: Forecast sensor
+          description: The "Forecast today" sensor.
+          default: []
+          selector:
+            entity:
+              filter:
+                integration: infosnow
+                domain: sensor
+    reasons:
+      name: Which days matter
+      icon: mdi:bell-ring
+      description: One reason is enough. Zero turns a reason off.
+      input:
+        snow_min:
+          name: Fresh snow of at least
+          default: 10
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: cm
+              mode: slider
+        danger_min:
+          name: Avalanche danger of at least
+          default: 3
+          selector:
+            number:
+              min: 0
+              max: 5
+              mode: slider
+        wind_min:
+          name: Wind speed of at least
+          description: In the unit that your sensors show.
+          default: 50
+          selector:
+            number:
+              min: 0
+              max: 200
+              mode: slider
+        lifts_min:
+          name: Less than this share of the lifts open
+          default: 50
+          selector:
+            number:
+              min: 0
+              max: 100
+              unit_of_measurement: "%"
+              mode: slider
+        always:
+          name: Send it every day
+          default: false
+          selector:
+            boolean:
+    when:
+      name: When
+      icon: mdi:clock-outline
+      input:
+        report_time:
+          name: Time of the report
+          description: >-
+            Many resorts publish the morning snow and the open lifts shortly before
+            8:30. An earlier report can show the values of the day before.
+          default: "08:30:00"
+          selector:
+            time:
+        months:
+          name: Months
+          description: In summer most lifts are closed, which would be a reason every day.
+          default: ["12", "1", "2", "3", "4"]
+          selector:
+            select:
+              multiple: true
+              options:
+                - { value: "1", label: January }
+                - { value: "2", label: February }
+                - { value: "3", label: March }
+                - { value: "4", label: April }
+                - { value: "5", label: May }
+                - { value: "6", label: June }
+                - { value: "7", label: July }
+                - { value: "8", label: August }
+                - { value: "9", label: September }
+                - { value: "10", label: October }
+                - { value: "11", label: November }
+                - { value: "12", label: December }
+        only_if:
+          name: Only if
+          description: Optional, for example only when you are at home.
+          default: []
+          selector:
+            condition:
+    alert_action:
+      name: What to do
+      description: >-
+        Use the variables "title" and "message" in your notification, for example
+        {{ message }}. To write your own text, use fresh_snow, snow_place, danger, wind,
+        lifts_open, lifts_total and reasons.
+      selector:
+        action:
+
+mode: single
+max_exceeded: silent
+
+variables:
+  snow_sensors: !input snow_sensors
+  avalanche_sensor: !input avalanche_sensor
+  wind_sensors: !input wind_sensors
+  lifts_sensors: !input lifts_sensors
+  temperature_sensor: !input temperature_sensor
+  forecast_sensor: !input forecast_sensor
+  snow_min: !input snow_min
+  danger_min: !input danger_min
+  wind_min: !input wind_min
+  lifts_min: !input lifts_min
+  always: !input always
+  months: !input months
+  all_sensors: >-
+    {{ snow_sensors + wind_sensors + lifts_sensors
+       + ([avalanche_sensor, temperature_sensor, forecast_sensor] | select | list) }}
+
+triggers:
+  - trigger: time
+    at: !input report_time
+
+conditions:
+  - condition: template
+    value_template: "{{ now().month | string in months }}"
+  - condition: and
+    conditions: !input only_if
+
+actions:
+  # An outage at this very moment should not cost you the report of the day.
+  - wait_template: >-
+      {{ all_sensors | select('is_state', 'unavailable') | list | count == 0 }}
+    timeout: "00:20:00"
+    continue_on_timeout: true
+  # A sensor without a value is left out. It is never a reason.
+  - variables:
+      fresh_snow: >-
+        {{ snow_sensors | select('has_value') | map('states') | map('int', 0)
+           | max | default(none) }}
+      snow_place: >-
+        {% for sensor in snow_sensors
+           if has_value(sensor) and states(sensor) | int(0) == fresh_snow -%}
+          {% if loop.first %}{{ state_attr(sensor, 'raw_name') or '' }}{% endif %}
+        {%- endfor %}
+      danger: >-
+        {{ states(avalanche_sensor) | int(none)
+           if avalanche_sensor and has_value(avalanche_sensor) else none }}
+      wind: >-
+        {{ wind_sensors | select('has_value') | map('states') | map('float', 0)
+           | max | default(none) }}
+      station: >-
+        {% for sensor in wind_sensors
+           if has_value(sensor) and states(sensor) | float(0) == wind -%}
+          {% if loop.first %}{{ sensor }}{% endif %}
+        {%- endfor %}
+      wind_text: >-
+        {{ '' if wind is none
+           else wind | round ~ ' ' ~ state_attr(station, 'unit_of_measurement') }}
+      known_lifts: >-
+        {% set known = namespace(sensors=[]) %}
+        {% for sensor in lifts_sensors
+           if has_value(sensor) and state_attr(sensor, 'total') | int(0) > 0 %}
+          {% set known.sensors = known.sensors + [sensor] %}
+        {% endfor %}
+        {{ known.sensors }}
+      lifts_open: "{{ known_lifts | map('states') | map('int', 0) | sum }}"
+      lifts_total: "{{ known_lifts | map('state_attr', 'total') | map('int', 0) | sum }}"
+  - variables:
+      reasons: >-
+        {{ (['snow'] if fresh_snow is not none and 0 < snow_min <= fresh_snow else [])
+           + (['avalanche'] if danger is not none and 0 < danger_min <= danger else [])
+           + (['wind'] if wind is not none and 0 < wind_min <= wind else [])
+           + (['lifts'] if lifts_total > 0
+              and lifts_open / lifts_total * 100 < lifts_min else []) }}
+      title: >-
+        {% set reason = reasons | first | default('') %}
+        {% if reason == 'snow' %}Powder: {{ fresh_snow }} cm of fresh snow
+        {% elif reason == 'avalanche' %}Avalanche danger {{ danger }} of 5
+        {% elif reason == 'wind' %}Strong wind: {{ wind_text }}
+        {% elif reason == 'lifts' %}Only {{ lifts_open }} of {{ lifts_total }} lifts open
+        {% else %}Ski report
+        {% endif %}
+      message: >-
+        {% set report = namespace(parts=[]) %}
+        {% if fresh_snow is not none %}
+          {% set place = ' at ' ~ snow_place if snow_place else '' %}
+          {% set report.parts = report.parts + [
+            fresh_snow ~ ' cm of fresh snow' ~ place ~ '.' if fresh_snow > 0
+            else 'No fresh snow.'] %}
+        {% endif %}
+        {% if danger is not none %}
+          {% set report.parts = report.parts + ['Avalanche danger ' ~ danger ~ ' of 5.'] %}
+        {% endif %}
+        {% for sensor in known_lifts %}
+          {% set count = states(sensor) ~ ' of ' ~ state_attr(sensor, 'total') %}
+          {% set report.parts = report.parts + [
+            count ~ ' lifts open.' if known_lifts | count == 1
+            else state_attr(sensor, 'friendly_name') ~ ': ' ~ count ~ '.'] %}
+        {% endfor %}
+        {% if wind is not none %}
+          {% set report.parts = report.parts + [
+            state_attr(station, 'friendly_name') ~ ': ' ~ wind_text ~ '.'] %}
+        {% endif %}
+        {% if temperature_sensor and has_value(temperature_sensor) %}
+          {% set report.parts = report.parts + [
+            state_attr(temperature_sensor, 'friendly_name') ~ ': '
+            ~ states(temperature_sensor) | float(0) | round ~ ' '
+            ~ state_attr(temperature_sensor, 'unit_of_measurement') ~ '.'] %}
+        {% endif %}
+        {% if forecast_sensor and has_value(forecast_sensor) %}
+          {% set report.parts = report.parts + [
+            'Today: ' ~ (state_attr(forecast_sensor, 'description')
+            or states(forecast_sensor) | replace('_', ' ')) ~ '.'] %}
+        {% endif %}
+        {{ report.parts | join(' ') or 'There is no snow report this morning.' }}
+  - condition: template
+    value_template: "{{ always or reasons | count > 0 }}"
+  - choose: []
+    default: !input alert_action

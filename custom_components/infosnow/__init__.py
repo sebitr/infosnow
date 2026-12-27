@@ -13,8 +13,9 @@ from .const import CONF_REPORT_IDENTITY, CONF_URL, DOMAIN, PLATFORMS
 from .coordinator import (
     DATA_UNREADABLE_SINCE,
     InfoSnowConfigEntry,
-    InfoSnowCoordinator,
+    create_coordinator,
     slots_store,
+    unchanged_store,
     unreadable_issue_id,
 )
 
@@ -47,13 +48,13 @@ async def async_migrate_entry(hass: HomeAssistant, entry: InfoSnowConfigEntry) -
 
 async def async_setup_entry(hass: HomeAssistant, entry: InfoSnowConfigEntry) -> bool:
     """Set up InfoSnow from a config entry."""
-    coordinator = InfoSnowCoordinator(hass, entry)
+    coordinator = create_coordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
 
-    if coordinator.slf_region:
+    if feed := coordinator.bulletin_feed:
         # A bulletin that cannot be reached does not hold up the resort.
-        await async_get_bulletin(hass).async_refresh_if_old()
+        await async_get_bulletin(hass, feed).async_refresh_if_old()
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -69,3 +70,4 @@ async def async_remove_entry(hass: HomeAssistant, entry: InfoSnowConfigEntry) ->
     hass.data.get(DATA_UNREADABLE_SINCE, {}).pop(entry.entry_id, None)
     ir.async_delete_issue(hass, DOMAIN, unreadable_issue_id(entry))
     await slots_store(hass, entry).async_remove()
+    await unchanged_store(hass, entry).async_remove()

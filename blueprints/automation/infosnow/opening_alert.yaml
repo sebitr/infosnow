@@ -26,20 +26,34 @@ blueprint:
       selector:
         action:
 
-mode: queued
+mode: parallel
 max: 100
 
 triggers:
   # Naming the old states keeps a restart or an outage from counting as an opening.
+  # An outage can also hide an opening, so it is followed up as well.
   - trigger: state
     entity_id: !input status_sensors
     from:
       - closed
       - in_preparation
-    to: open
+    to:
+      - open
+      - unavailable
+      - unknown
 
 variables:
   title: "{{ trigger.to_state.name }}"
   message: "{{ trigger.to_state.name }} is now open."
 
-actions: !input alert_action
+actions:
+  - alias: Wait for the end of an outage
+    wait_template: >-
+      {{ states(trigger.entity_id) in ['open', 'in_preparation', 'closed'] }}
+    timeout:
+      hours: 2
+    continue_on_timeout: false
+  - condition: template
+    value_template: "{{ is_state(trigger.entity_id, 'open') }}"
+  - choose: []
+    default: !input alert_action

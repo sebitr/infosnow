@@ -17,6 +17,9 @@ from .parser import (
 
 CLASSIC_REPORT_RE = re.compile(r'class="block[" ]')
 CLASSIC_END = 'class="blockleg"'
+# A few resorts have a classic page with another layout, which this integration
+# does not read. This is the legend at its end.
+CLASSIC_OTHER_END = 'class="footerTxt"'
 CLASSIC_RESORT_RE = re.compile(r"[?&;]pid=(\d+)&(?:amp;)?tab=web-wi\b")
 PORTAL_REPORT = "sb[sb.length]="
 PORTAL_END = "</Envelope>"
@@ -32,7 +35,7 @@ class InfoSnowDamagedError(InfoSnowParseError):
 
 def inspect_classic(html: str, resort_id: str) -> str | None:
     """Refuse an incomplete classic page, and return its first tag mismatch."""
-    if not CLASSIC_REPORT_RE.search(html):
+    if not CLASSIC_REPORT_RE.search(html) or CLASSIC_OTHER_END in html:
         return None  # There is no report, which is for the parser to say.
     if CLASSIC_END not in html:
         raise InfoSnowDamagedError("The page ends early")

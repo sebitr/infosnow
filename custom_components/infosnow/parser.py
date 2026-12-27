@@ -62,9 +62,13 @@ TEMPERATURE_RE = re.compile(r"([-−–]?\s*\d+(?:[.,]\d+)?)\s*°\s*C")
 ELEVATION_RE = re.compile(r"(\d{3,4})\s*m\b")
 TRAILING_ELEVATION_RE = re.compile(r"\s*\(\s*\d+\s*m[^)]*\)\s*$")
 LENGTH_RE = re.compile(r"\(?\s*(\d+(?:[.,]\d+)?)\s*km\s*\)?\s*$")
+# The water of a pool, behind its name.
+TRAILING_TEMPERATURE_RE = re.compile(r"\s*\((-?\d+(?:[.,]\d+)?\s*°\s*C)\)$")
+TRAILING_DEPTH_RE = re.compile(r"\s+\d+\s*cm$")
 MAX_NAME_LENGTH = 150
 LENGTH_RANGE_RE = re.compile(r"\s*\(\s*[\d.,]+\s*/\s*[\d.,/\s]+km\s*\)\s*$")
 ITEM_NUMBER_RE = re.compile(r"^(\S{1,8})\s*•\s*(.+)$")
+TITLE_COUNT_RE = re.compile(r"\s*\(.*")
 DATE_RE = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{4})")
 DATE_TIME_RE = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2})")
 COUNT_RE = re.compile(r"(\d+)\s+from\s+(\d+)\s+(?!km)")
@@ -159,20 +163,56 @@ TYPE_NAMES = {
     "23": "Highspeed slope",
     "24": "Kids park",
     "26": "Snowshoeing",
+    "27": "Restaurant",
     "28": "Cross-country - skating",
     "29": "Cross-country - classic",
     "30": "Slope - orange",
+    "33": "Bar",
     "34": "Bus",
+    "35": "Curling",
+    "36": "Ice rink",
+    "39": "Funispace",
+    "47": "Parking",
+    "53": "Playground",
     "55": "Chairlift - 8 persons",
     "57": "Rack railway",
     "58": "Magic carpet",
     "62": "Snowtube",
     "64": "Night skiing",
     "65": "Babylift",
+    "66": "Sports center",
     "75": "Skicross",
+    "76": "Slope - black / blue",
+    "77": "Cross-country with dogs - skating",
+    "78": "Cross-country with dogs - classic",
+    "112": "Service center",
+    "113": "Ski school",
+    "119": "Viewpoint",
     "122": "Combined railway",
+    "134": "Infopoint",
+    "153": "Avalanche training center",
+    "156": "Händschefresser",
     "162": "Funslope",
+    "166": "SOS/First aid",
+    "182": "Mountain hike",
+    "192": "Ticket machine",
     "216": "Touring skis",
+}
+
+# Only for a page that has no list of lifts or slopes. Elsewhere the title decides.
+TYPE_CATEGORIES = {
+    type_id: category
+    for category, type_ids in (
+        (LIFTS, "1 2 4 5 6 7 8 9 10 55 57 58 65 122"),
+        (SLOPES, "13 14 15 16 17 18 23 30 76"),
+        (SLEDGES, "11"),
+        (CROSS_COUNTRY, "22 28 29 77 78"),
+        (FUNPARKS, "19 21 24"),
+        (TRAILS, "12 26"),
+        (GASTRONOMY, "27"),
+        (PARKING, "47"),
+    )
+    for type_id in type_ids.split()
 }
 
 CATEGORY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
@@ -370,11 +410,16 @@ def parse_portal(
     if heading := soup.find("div", class_="dlgLinkTit"):
         data.reported_at = _parse_date_time(_text(heading))
 
-    for block in soup.select("div.isBreakBox"):
-        if heading := block.find("div", class_="isH1"):
-            title = _text(heading)
-            with report.guard(title):
-                _portal_block(report, block, title, today)
+    # A box can hold several lists, each behind a title of its own.
+    lists = [
+        (_text(heading), content)
+        for heading in soup.select("div.isBreakBox div.isH1")
+        if (content := heading.find_next_sibling("div", class_="isCBox"))
+    ]
+    by_type = _is_listed_by_place(lists)
+    for title, content in lists:
+        with report.guard(title):
+            _portal_block(report, content, title, today, by_type)
 
     return report.finish()
 
@@ -523,7 +568,7 @@ def _classic_items(
                 if not item.name:
                     item.name = text
                 elif length := LENGTH_RE.fullmatch(text):
-                    item.length_km = _to_float(length[1])
+                    item.length_km = _to_float(length[1]) or None
                 elif text.lower() != "no info":
                     item.condition = text
         if item and item.name:
@@ -616,11 +661,25 @@ def _classic_forecast(content: Tag, source_url: str) -> list[ForecastDay]:
 # --- Portal page ----------------------------------------------------------
 
 
-def _portal_block(report: _Report, block: Tag, full_title: str, today: date) -> None:
+def _is_listed_by_place(lists: list[tuple[str, Tag]]) -> bool:
+    """Return whether the lifts and slopes are under the names of villages."""
+    main = {LIFTS, SLOPES}
+    if any(_category(_split_title(title)[1]) in main for title, _ in lists):
+        return False
+    return any(
+        (match := TYPE_RE.search(image.get("src", "")))
+        and TYPE_CATEGORIES.get(match[1]) in main
+        for _, content in lists
+        for image in content.select("div.isRec img")
+    )
+
+
+def _portal_block(
+    report: _Report, content: Tag, full_title: str, today: date, by_type: bool
+) -> None:
     data = report.data
-    content = block.find("div", class_="isCBox")
     prefix, title = _split_title(full_title)
-    if content is None or IGNORED_TITLE_RE.match(title):
+    if IGNORED_TITLE_RE.match(title):
         return
 
     if SNOW_TITLE_RE.match(title) or AVALANCHE_TITLE_RE.match(title):
@@ -633,6 +692,19 @@ def _portal_block(report: _Report, block: Tag, full_title: str, today: date) -> 
         data.hours = parse_hours(data.hours_text or "", today)
     elif NEWS_TITLE_RE.match(title):
         data.news = _text(content) or None
+    elif by_type and _category(title) == OTHER:
+        place = TITLE_COUNT_RE.sub("", full_title)
+        groups: dict[str, list[_RawItem | None]] = defaultdict(list)
+        for row in _portal_items(content):
+            if row is None:
+                # It could be anything, so no count is certain.
+                for category in KIND:
+                    groups[category].append(None)
+                continue
+            row.section = row.section or place
+            groups[TYPE_CATEGORIES.get(row.type_id or "", OTHER)].append(row)
+        for category, rows in groups.items():
+            report.add_items(category, rows)
     else:
         report.add_items(_category(title), list(_portal_items(content)))
 
@@ -677,15 +749,21 @@ def _portal_items(content: Tag) -> Iterator[_RawItem | None]:
         name = LENGTH_RANGE_RE.sub("", _text(text_node))
         length = None
         if match := LENGTH_RE.search(name):
-            length = _to_float(match[1])
+            length = _to_float(match[1]) or None
             name = name[: match.start()].strip()
+        water = None
+        if match := TRAILING_TEMPERATURE_RE.search(name):
+            water = match[1]
+            name = name[: match.start()]
         number = None
         if match := ITEM_NUMBER_RE.match(name):
             number, name = match[1], match[2]
         if not name:
             continue
 
-        item = _RawItem(section, name, None, number=number, length_km=length)
+        item = _RawItem(
+            section, name, None, number=number, length_km=length, condition=water
+        )
         for image in node.find_all("img"):
             src = image.get("src", "")
             label = _clean(image.get("title") or image.get("alt") or "")
@@ -726,7 +804,7 @@ def _portal_snow(content: Tag, title: str, data: InfoSnowData) -> None:
     for name, values in _portal_rows(content):
         rows.append(
             (
-                TRAILING_ELEVATION_RE.sub("", name),
+                TRAILING_DEPTH_RE.sub("", TRAILING_ELEVATION_RE.sub("", name)),
                 _parse_elevation(name),
                 _to_cm(values.get("snow height", "")),
                 _to_cm(values.get("fresh snow", "")),
@@ -766,7 +844,29 @@ def _portal_forecast(content: Tag, source_url: str) -> list[ForecastDay]:
         _forecast_day(node, source_url)
         for node in content.find_all("div", class_="isW")
         if node.find("img", src=FORECAST_ICON_RE)
+    ][:3] or [
+        _srf_forecast_day(picture, source_url)
+        for picture in content.find_all("div", class_="isSRFIcoBox")
     ][:3]
+
+
+def _srf_forecast_day(picture: Tag, source_url: str) -> ForecastDay:
+    """Read a day of the SRF Meteo forecast, which has a table and no words."""
+    image = picture.find("img", src=FORECAST_ICON_RE)
+    table = picture.find_next_sibling("div")
+    low, high = (
+        _temperature(_text(label.parent.find_next_sibling("div")))
+        if table and (label := table.find(string=re.compile(rf"{name}\. temp")))
+        else None
+        for name in ("Min", "Max")
+    )
+    return ForecastDay(
+        condition=_forecast_condition(image["src"]) if image else None,
+        text=None,
+        temperature=high,
+        temperature_low=low,
+        icon_url=urljoin(source_url, image["src"]) if image else None,
+    )
 
 
 # --- Shared ---------------------------------------------------------------
@@ -774,7 +874,7 @@ def _portal_forecast(content: Tag, source_url: str) -> list[ForecastDay]:
 
 def _split_title(title: str) -> tuple[str | None, str]:
     """Split "Leysin: Lifts (7 from 13)" into the area and a title to match."""
-    plain = re.sub(r"\s*\(.*", "", title)
+    plain = TITLE_COUNT_RE.sub("", title)
     prefix, separator, rest = plain.partition(":")
     if separator and rest.strip():
         return prefix.strip(), _ascii(rest).lower().strip()
@@ -802,7 +902,7 @@ def _assign_keys(
     for raw in raw_items:
         # Sledge runs never carried their section in the key.
         section = kind if category == SLEDGES else raw.section or kind
-        groups[f"{kind}_{_slugify(section)}_{_slugify(raw.name)}"].append(raw)
+        groups[f"{kind}_{slugify(section)}_{slugify(raw.name)}"].append(raw)
 
     items: dict[str, StatusItem] = {}
     for base, group in groups.items():
@@ -896,7 +996,7 @@ def _snow_locations(
 ) -> dict[str, SnowLocation]:
     locations: dict[str, SnowLocation] = {}
     for raw_name, elevation, height, fresh in rows:
-        key, name = _unique(f"snow_snow_{_slugify(raw_name)}", raw_name, locations)
+        key, name = unique(f"snow_snow_{slugify(raw_name)}", raw_name, locations)
         locations[key] = SnowLocation(key, name, raw_name, elevation, height, fresh)
     return locations
 
@@ -912,7 +1012,7 @@ def _add_station(
     wind = NUMBER_RE.search(wind_text or "")
     if temperature is None and wind is None:
         return
-    key, name = _unique(f"weather_{_slugify(raw_name)}", raw_name, stations)
+    key, name = unique(f"weather_{slugify(raw_name)}", raw_name, stations)
     stations[key] = WeatherStation(
         key=key,
         name=name,
@@ -923,7 +1023,8 @@ def _add_station(
     )
 
 
-def _unique(base: str, name: str, taken: dict[str, object]) -> tuple[str, str]:
+def unique(base: str, name: str, taken: dict[str, object]) -> tuple[str, str]:
+    """Return a key and a name that are not taken, numbered if need be."""
     if base not in taken:
         return base, name
     number = 2
@@ -1058,5 +1159,6 @@ def _ascii(value: str) -> str:
     return normalized.encode("ascii", "ignore").decode("ascii")
 
 
-def _slugify(value: str) -> str:
+def slugify(value: str) -> str:
+    """Return a name in the form that keys are made of."""
     return re.sub(r"[^a-z0-9]+", "_", _ascii(value).lower()).strip("_") or "item"

@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .bulletin import RegionBulletin
 
 STATUS_OPEN = "open"
 STATUS_PREPARATION = "in_preparation"
@@ -114,7 +118,8 @@ class Totals:
 
     # None when the report is too old to tell.
     open: int | None
-    total: int
+    # None when only the length is published.
+    total: int | None
     open_km: float | None = None
     total_km: float | None = None
 
@@ -126,16 +131,26 @@ class InfoSnowData:
     source_url: str
     reported_at: datetime | None = None
     avalanche: AvalancheInfo | None = None
+    # Warning region that an avalanche service publishes a bulletin for.
+    # Empty: the region is known, but its service cannot be asked.
     slf_region: str | None = None
+    # The bulletin itself, where LiftRadar has to pass it on.
+    bulletin: RegionBulletin | None = None
     items: dict[str, dict[str, StatusItem]] = field(default_factory=dict)
     totals: dict[str, Totals] = field(default_factory=dict)
     snow: dict[str, SnowLocation] = field(default_factory=dict)
+    # Depths for the whole resort, which only LiftRadar gives.
+    mountain_snow_cm: int | None = None
+    valley_snow_cm: int | None = None
+    fresh_snow_cm: int | None = None
     last_snowfall: date | None = None
     weather: dict[str, WeatherStation] = field(default_factory=dict)
     forecast: list[ForecastDay] = field(default_factory=list)
     hours: OperatingHours | None = None
     hours_text: str | None = None
     news: str | None = None
+    # Credit the source asks for.
+    attribution: str | None = None
     # The type of every item that ever had a key, by key without its number.
     # See ``_assign_keys`` in the parser.
     slots: dict[str, list[str | None]] = field(default_factory=dict)

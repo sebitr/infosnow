@@ -10,7 +10,9 @@ blueprint:
   input:
     avalanche_sensor:
       name: Avalanche danger sensor
-      description: Choose the "SLF avalanche danger" sensor.
+      description: >-
+        Choose the "SLF avalanche danger" sensor, or "Avalanche danger" outside
+        Switzerland.
       selector:
         entity:
           filter:

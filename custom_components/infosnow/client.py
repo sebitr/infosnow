@@ -9,7 +9,7 @@ import logging
 from urllib.parse import parse_qs, parse_qsl, urlencode, urlparse, urlunparse
 from zoneinfo import ZoneInfo
 
-from aiohttp import ClientError, ClientResponseError, ClientTimeout
+from aiohttp import ClientError, ClientResponse, ClientResponseError, ClientTimeout
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
@@ -254,12 +254,17 @@ class InfoSnowClient:
     async def _async_get_once(self, url: str) -> str:
         async with self._session.get(url, headers=HEADERS, timeout=TIMEOUT) as response:
             response.raise_for_status()
-            page = bytearray()
-            async for chunk in response.content.iter_chunked(65536):
-                page += chunk
-                if len(page) > MAX_PAGE_SIZE:
-                    raise InfoSnowDamagedError("The page is far too large")
-            return page.decode("utf-8", errors="replace")
+            return await async_read(response)
+
+
+async def async_read(response: ClientResponse) -> str:
+    """Return the text of an answer, unless it is far too long."""
+    page = bytearray()
+    async for chunk in response.content.iter_chunked(65536):
+        page += chunk
+        if len(page) > MAX_PAGE_SIZE:
+            raise InfoSnowDamagedError("The page is far too large")
+    return page.decode("utf-8", errors="replace")
 
 
 def retry_after(err: Exception) -> float | None:
@@ -285,21 +290,22 @@ def _parse(
     except Exception as err:
         raise InfoSnowParseError(f"Unexpected page: {err!r}") from err
     if data.reported_at and now - data.reported_at > OUTDATED_AFTER:
-        _drop_outdated(data)
+        drop_outdated(data)
     return data
 
 
-def _drop_outdated(data: InfoSnowData) -> None:
+def drop_outdated(data: InfoSnowData) -> None:
     """Forget what an old report cannot know: what is open, and the snow."""
     for items in data.items.values():
         for item in items.values():
             if item.status != STATUS_CLOSED:
                 item.status = None
     for totals in data.totals.values():
-        if totals.open:
+        if totals.open or totals.open_km:
             totals.open = totals.open_km = None
     for location in data.snow.values():
         location.snow_height_cm = location.fresh_snow_cm = None
+    data.mountain_snow_cm = data.valley_snow_cm = data.fresh_snow_cm = None
     data.avalanche = None
     data.hours = None
 

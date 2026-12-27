@@ -21,8 +21,9 @@ async def async_get_config_entry_diagnostics(
     """
     coordinator = entry.runtime_data
     region = coordinator.slf_region
-    bulletin = async_get_bulletin(hass)
-    regional = (bulletin.data or {}).get(region) if region else None
+    feed = coordinator.bulletin_feed
+    bulletin = async_get_bulletin(hass, feed) if feed else None
+    regional = (bulletin.data or {}).get(region) if bulletin else None
 
     return {
         "entry": {
@@ -34,7 +35,8 @@ async def async_get_config_entry_diagnostics(
         "report": asdict(coordinator.data),
         "slf": {
             "region": region,
-            "last_update_success": bulletin.last_update_success,
+            "service": feed.name if feed else None,
+            "last_update_success": bulletin.last_update_success if bulletin else None,
             "bulletin": asdict(regional) if regional else None,
         },
     }

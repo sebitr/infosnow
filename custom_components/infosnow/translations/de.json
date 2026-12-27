@@ -4,7 +4,14 @@
     "step": {
       "user": {
         "title": "InfoSnow einrichten",
-        "description": "Wähle ein Skigebiet von InfoSnow.",
+        "description": "InfoSnow deckt die Schweiz ab. Skigebiete in anderen Ländern kommen von LiftRadar, das etwa dreimal am Tag aktualisiert.",
+        "data": {
+          "country": "Land"
+        }
+      },
+      "resort": {
+        "title": "Skigebiet wählen",
+        "description": "Wähle ein Skigebiet von {source}.",
         "data": {
           "resort_id": "Skigebiet",
           "name": "Anzeigename (optional)"
@@ -33,13 +40,13 @@
       }
     },
     "error": {
-      "cannot_connect": "InfoSnow ist nicht erreichbar.",
-      "invalid_report": "Dieses Skigebiet veröffentlicht zurzeit keinen Bericht auf InfoSnow.",
+      "cannot_connect": "{source} ist nicht erreichbar.",
+      "invalid_report": "Dieses Skigebiet veröffentlicht zurzeit keinen Bericht auf {source}.",
       "source_missing": "Die Seite, von der dieses Skigebiet gelesen wird, ist zurzeit nicht lesbar. Es wurde nichts geändert. Versuche es später erneut."
     },
     "abort": {
       "already_configured": "Dieses Skigebiet ist bereits eingerichtet.",
-      "cannot_load_resorts": "Die Liste der Skigebiete konnte nicht von InfoSnow geladen werden.",
+      "cannot_load_resorts": "Die Liste der Skigebiete konnte nicht von {source} geladen werden.",
       "reconfigure_successful": "Das Skigebiet wurde aktualisiert."
     }
   },
@@ -62,6 +69,10 @@
     "page_unreadable": {
       "title": "Die InfoSnow-Seite von {resort} ist nicht lesbar",
       "description": "Die InfoSnow-Seite von {resort} ist seit über einem Tag nicht lesbar, daher sind ihre Sensoren nicht verfügbar. Vielleicht veröffentlicht das Skigebiet keinen Bericht mehr, oder InfoSnow hat die Seite geändert.\n\nPrüfe, ob [die Seite]({url}) noch Anlagen und Pisten zeigt. Falls ja und die Sensoren nicht verfügbar bleiben, entferne das Skigebiet und füge es erneut hinzu: InfoSnow hat es vielleicht auf eine andere Seite verschoben."
+    },
+    "report_missing": {
+      "title": "LiftRadar hat keinen Bericht für {resort}",
+      "description": "LiftRadar hat seit über einem Tag keinen lesbaren Bericht für {resort}, daher sind die Sensoren nicht verfügbar.\n\nPrüfe, ob [LiftRadar]({url}) das Skigebiet noch aufführt. Falls ja und die Sensoren nicht verfügbar bleiben, entferne das Skigebiet und füge es erneut hinzu: LiftRadar führt es vielleicht unter einem anderen Namen."
     }
   },
   "entity": {
@@ -75,6 +86,58 @@
       }
     },
     "sensor": {
+      "avalanche_danger": {
+        "name": "Lawinengefahr",
+        "state_attributes": {
+          "level_name": {
+            "name": "Stufe",
+            "state": {
+              "low": "Gering",
+              "moderate": "Mässig",
+              "considerable": "Erheblich",
+              "high": "Gross",
+              "very_high": "Sehr gross"
+            }
+          },
+          "level_with_subdivision": {
+            "name": "Stufe im Detail"
+          },
+          "problems": {
+            "name": "Lawinenprobleme",
+            "state": {
+              "new_snow": "Neuschnee",
+              "wind_slab": "Triebschnee",
+              "persistent_weak_layers": "Altschnee",
+              "wet_snow": "Nassschnee",
+              "gliding_snow": "Gleitschnee",
+              "cornices": "Wechten",
+              "favourable_situation": "Günstige Situation",
+              "no_distinct_avalanche_problem": "Kein ausgeprägtes Lawinenproblem"
+            }
+          },
+          "aspects": {
+            "name": "Expositionen"
+          },
+          "above_elevation_m": {
+            "name": "Oberhalb von (m)"
+          },
+          "region": {
+            "name": "Warnregion"
+          },
+          "region_id": {
+            "name": "Regions-ID"
+          },
+          "valid_from": {
+            "name": "Gültig ab"
+          },
+          "valid_to": {
+            "name": "Gültig bis"
+          },
+          "bulletin_url": {
+            "name": "Bulletin"
+          }
+        }
+      },
       "avalanche_risk_degree": {
         "name": "Lawinengefahrenstufe",
         "state_attributes": {
@@ -445,6 +508,9 @@
           }
         }
       },
+      "mountain_snow_height": {
+        "name": "Schneehöhe am Berg"
+      },
       "news": {
         "name": "Neuigkeiten",
         "state_attributes": {
@@ -577,6 +643,9 @@
       },
       "report_updated": {
         "name": "Bericht aktualisiert"
+      },
+      "resort_fresh_snow": {
+        "name": "Neuschnee"
       },
       "sledge_status": {
         "name": "Schlittelweg {name}",
@@ -863,6 +932,9 @@
             "name": "Nach Art"
           }
         }
+      },
+      "valley_snow_height": {
+        "name": "Schneehöhe im Tal"
       }
     }
   }

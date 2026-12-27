@@ -2,7 +2,8 @@
 
 See which lifts and slopes are open, how much snow there is and how high the avalanche
 danger is, for Swiss ski resorts that report to [InfoSnow](https://www.infosnow.ch/).
-Verbier, Nendaz, Leysin, Davos, Arosa and many more are in the list.
+Verbier, Nendaz, Leysin, Davos, Arosa and many more are in the list. Resorts in Austria,
+France, Italy, Germany and 16 other countries come from [LiftRadar](https://liftradar.eu/).
 
 <p><img src="docs/images/dashboard.png" alt="Home Assistant dashboard for Leysin with open lifts, open slopes, avalanche danger, snow and weather" width="100%"></p>
 
@@ -33,26 +34,31 @@ in the Marketplace (HACS before Home Assistant 2026.11), with the type **Integra
 | **Practical** | Today's hours, news from the resort |
 | **Every lift and slope** | One status sensor each. They are off at first, because a large resort has hundreds |
 
-What a resort shows depends on what it publishes. Everything is available in English,
+What a resort shows depends on what it publishes.
+[Outside Switzerland](docs/sensors.md#outside-switzerland) there is less, and it changes
+about three times a day. Everything is available in English,
 French and German. [All sensors](docs/sensors.md)
 
 ## Alerts
 
-Six blueprints are included. They tell you when there is enough fresh snow, when a lift,
-slope or connection opens or stops, when the wind gets strong, when the avalanche danger
-rises, and when it is time for the last lifts. [Set up an alert](docs/alerts.md)
+Seven blueprints are included. One sends you a report on the mornings that matter. The
+others tell you when there is enough fresh snow, when a lift, slope or connection opens or
+stops, when the wind gets strong, when the avalanche danger rises, and when it is time for
+the last lifts. [Set up an alert](docs/alerts.md)
 
 ## Wrong values are worse than none
 
 <p><img src="docs/images/how-it-works.png" alt="An InfoSnow page is checked before it reaches your sensors. A damaged page is refused." width="100%"></p>
 
-InfoSnow has no public data feed, so this integration reads its web pages. Every page has
+Outside Switzerland, the data comes from LiftRadar's public files. InfoSnow has no public
+data feed, so there this integration reads its web pages. Every page has
 to be complete, intact and about the right resort. If it is not, the sensors become
 unavailable until the next good page. [Troubleshooting](docs/troubleshooting.md)
 
 > [!WARNING]
 > Do not base decisions off the marked slopes on a sensor. Read the full
-> [avalanche bulletin](https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/) first.
+> [avalanche bulletin](https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/) first,
+> or that of the [country you are in](https://www.avalanches.org/).
 
 ## More
 
@@ -61,7 +67,15 @@ unavailable until the next good page. [Troubleshooting](docs/troubleshooting.md)
 - [Alerts](docs/alerts.md)
 - [Troubleshooting](docs/troubleshooting.md)
 
-This is a private project. It is not affiliated with InfoSnow, APG|SGA, the SLF, any resort
-or Home Assistant. The code is under the [MIT License](LICENSE). The licence does not cover
-the reports: they belong to their publishers and have no open licence, so use them for
-yourself only.
+This is a private project. It is not affiliated with InfoSnow, APG|SGA, LiftRadar, the SLF
+or another avalanche service, any resort or Home Assistant. The code is under the
+[MIT License](LICENSE). The licence does not cover the reports.
+
+- **InfoSnow:** the reports belong to their publishers and have no open licence, so use them
+  for yourself only.
+- **[LiftRadar](https://liftradar.eu/):** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Each sensor names the sources of its report in the attribute `attribution`.
+- **Avalanche bulletins:** the SLF, the services on
+  [avalanche.report](https://avalanche.report/more/open-data) and
+  [AINEVA](https://bollettini.aineva.it/more/open-data). Outside Switzerland they are under
+  CC BY 4.0. The sensor shows a summary, not the original: the highest level of the day.

@@ -14,6 +14,8 @@ from homeassistant.config_entries import (
 from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.selector import (
+    CountrySelector,
+    CountrySelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -32,6 +34,7 @@ from .client import (
     extract_resort_id,
 )
 from .const import (
+    CONF_COUNTRY,
     CONF_NAME,
     CONF_REPORT_IDENTITY,
     CONF_RESORT_ID,
@@ -39,12 +42,16 @@ from .const import (
     CONF_SLF_REGION,
     CONF_SOURCE,
     CONF_URL,
+    COUNTRIES,
+    COUNTRY_INFOSNOW,
     DEFAULT_RESORT_ID,
     DOMAIN,
     MIN_SCAN_INTERVAL_MINUTES,
+    SOURCE_LIFTRADAR,
 )
 from .coordinator import get_scan_interval_minutes, slots_store
 from .integrity import InfoSnowDamagedError
+from .liftradar import LiftRadarClient
 from .parser import InfoSnowParseError
 
 
@@ -66,6 +73,7 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 2
 
     def __init__(self) -> None:
+        self._country = COUNTRY_INFOSNOW
         self._resorts: dict[str, str] = {}
         self._data: dict[str, Any] = {}
         self._detected_region: str | None = None
@@ -76,27 +84,68 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
         """Create the options flow."""
         return InfoSnowOptionsFlow()
 
+    @classmethod
+    @callback
+    def async_supports_options_flow(cls, config_entry: ConfigEntry) -> bool:
+        """Return whether there is anything to set.
+
+        LiftRadar names the warning region, and its interval is fixed.
+        """
+        return config_entry.data.get(CONF_SOURCE) != SOURCE_LIFTRADAR
+
+    @property
+    def _abroad(self) -> bool:
+        return self._country != COUNTRY_INFOSNOW
+
+    @property
+    def _placeholders(self) -> dict[str, str]:
+        return {"source": "LiftRadar" if self._abroad else "InfoSnow"}
+
     async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose the country, which decides the source."""
+        if user_input is not None:
+            self._country = user_input[CONF_COUNTRY]
+            return await self.async_step_resort()
+
+        home = self.hass.config.country
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_COUNTRY,
+                        default=home if home in COUNTRIES else COUNTRY_INFOSNOW,
+                    ): CountrySelector(CountrySelectorConfig(countries=COUNTRIES))
+                }
+            ),
+        )
+
+    async def async_step_resort(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Choose the resort."""
         errors: dict[str, str] = {}
         if not await self._async_load_resorts():
-            return self.async_abort(reason="cannot_load_resorts")
+            return self._abort_without_resorts()
 
         if user_input is not None:
             identity = self._identity(user_input[CONF_RESORT_ID])
             await self.async_set_unique_id(identity)
             self._abort_if_unique_id_configured()
             if not (errors := await self._async_check(user_input)):
+                if self._abroad:
+                    return self._create_entry({})
                 return await self.async_step_avalanche()
 
         return self.async_show_form(
-            step_id="user",
+            step_id="resort",
             data_schema=self.add_suggested_values_to_schema(
                 self._resort_schema(DEFAULT_RESORT_ID), user_input
             ),
             errors=errors,
+            description_placeholders=self._placeholders,
         )
 
     async def async_step_avalanche(
@@ -128,11 +177,16 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
         """Change the name or the resort, or read the resort page anew."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
+        self._country = entry.data.get(CONF_COUNTRY, COUNTRY_INFOSNOW)
         if not await self._async_load_resorts():
-            return self.async_abort(reason="cannot_load_resorts")
+            return self._abort_without_resorts()
 
         try:
-            current_id = extract_resort_id(entry.data[CONF_URL])
+            current_id = (
+                entry.data[CONF_RESORT_ID]
+                if self._abroad
+                else extract_resort_id(entry.data[CONF_URL])
+            )
         except KeyError, ValueError:
             current_id = DEFAULT_RESORT_ID
 
@@ -172,15 +226,26 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
                 user_input or {CONF_NAME: entry.title, CONF_RESORT_ID: current_id},
             ),
             errors=errors,
+            description_placeholders=self._placeholders,
         )
 
     async def _async_load_resorts(self) -> bool:
         if not self._resorts:
             try:
-                self._resorts = await InfoSnowClient(self.hass).async_fetch_resorts()
+                if self._abroad:
+                    client = LiftRadarClient(self.hass)
+                    self._resorts = await client.async_fetch_resorts(self._country)
+                else:
+                    client = InfoSnowClient(self.hass)
+                    self._resorts = await client.async_fetch_resorts()
             except ClientError, TimeoutError, InfoSnowParseError:
                 return False
-        return True
+        return bool(self._resorts)
+
+    def _abort_without_resorts(self) -> ConfigFlowResult:
+        return self.async_abort(
+            reason="cannot_load_resorts", description_placeholders=self._placeholders
+        )
 
     def _resort_schema(self, default: str) -> vol.Schema:
         resort = (
@@ -192,8 +257,9 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
             {resort: _dropdown(self._resorts), vol.Optional(CONF_NAME): str}
         )
 
-    @staticmethod
-    def _identity(resort_id: str) -> str:
+    def _identity(self, resort_id: str) -> str:
+        if self._abroad:
+            return f"{SOURCE_LIFTRADAR}:{self._country.lower()}/{resort_id}"
         return canonicalize_report_identity(build_report_url(resort_id))
 
     async def _async_check(
@@ -205,6 +271,8 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
         other names, which would replace all its entities.
         """
         resort_id = user_input[CONF_RESORT_ID]
+        if self._abroad:
+            return await self._async_check_abroad(user_input)
         try:
             reports = await InfoSnowClient(self.hass).async_detect(resort_id)
         except ClientError, TimeoutError, InfoSnowDamagedError:
@@ -227,6 +295,30 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
             CONF_REPORT_IDENTITY: self._identity(resort_id),
             CONF_URL: build_report_url(resort_id),
             CONF_SOURCE: next(iter(reports)),
+        }
+        return {}
+
+    async def _async_check_abroad(self, user_input: dict[str, Any]) -> dict[str, str]:
+        """Read the report, and keep what the entry needs from it."""
+        resort_id = user_input[CONF_RESORT_ID]
+        try:
+            report = await LiftRadarClient(self.hass).async_fetch(
+                self._country, resort_id
+            )
+        except ClientError, TimeoutError:
+            return {"base": "cannot_connect"}
+        except InfoSnowParseError:
+            return {"base": "invalid_report"}
+
+        self._detected_region = report.slf_region
+        self._data = {
+            CONF_NAME: user_input.get(CONF_NAME, "").strip()
+            or self._resorts[resort_id],
+            CONF_REPORT_IDENTITY: self._identity(resort_id),
+            CONF_URL: report.source_url,
+            CONF_SOURCE: SOURCE_LIFTRADAR,
+            CONF_COUNTRY: self._country,
+            CONF_RESORT_ID: resort_id,
         }
         return {}
 

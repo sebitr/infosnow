@@ -1,8 +1,8 @@
-"""Official avalanche bulletin of the SLF, the Swiss avalanche institute."""
+"""Official avalanche bulletins: the SLF in Switzerland, and services abroad."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 import json
 import logging
@@ -31,6 +31,83 @@ LEVELS = {"low": 1, "moderate": 2, "considerable": 3, "high": 4, "very_high": 5}
 SUBDIVISIONS = {"minus": "-", "neutral": "=", "plus": "+"}
 
 
+@dataclass(frozen=True, slots=True)
+class Feed:
+    """Bulletin of one avalanche warning service."""
+
+    name: str
+    url: str
+    page: str
+    attribution: str
+
+
+def _albina(region: str, service: str, page: str, base: str, host: str) -> Feed:
+    """Return a feed of the software that most services in the Alps share."""
+    return Feed(
+        name=service,
+        url=f"{base}/latest/{region}_en_CAAMLv6.json",
+        page=page,
+        attribution=f"{service} ({host}), CC BY 4.0, summarised",
+    )
+
+
+def _euregio(region: str, service: str) -> Feed:
+    return _albina(
+        region,
+        f"Avalanche Warning Service {service}",
+        "https://avalanche.report/bulletin/latest",
+        "https://avalanche.report/bulletins",
+        "avalanche.report",
+    )
+
+
+def _aineva(region: str, service: str) -> Feed:
+    return _albina(
+        region,
+        service,
+        "https://bollettini-en.aineva.it",
+        "https://bollettini.aineva.it/albina_files",
+        "bollettini.aineva.it",
+    )
+
+
+SLF = Feed(
+    name="SLF",
+    url=BULLETIN_URL,
+    page=BULLETIN_PAGE,
+    attribution="WSL Institute for Snow and Avalanche Research SLF",
+)
+# By the start of the region ID. Only services whose licence allows this. For the
+# rest of Austria and for Bavaria, nothing was found that says so.
+FEEDS: dict[str, Feed | None] = {
+    "CH": SLF,
+    "LI": SLF,
+    "AT-02": _euregio(
+        "AT-02", "Carinthia, Office of the Carinthian Provincial Government"
+    ),
+    "AT-07": _euregio("AT-07", "of the Province of Tyrol"),
+    "IT-21": _aineva("IT-21", "AINEVA, Arpa Piemonte"),
+    "IT-23": _aineva("IT-23", "AINEVA, Valle d'Aosta"),
+    "IT-25": _aineva("IT-25", "AINEVA, ARPA Lombardia"),
+    # Livigno has a bulletin of its own, which is not on this server.
+    "IT-25-SO-LI": None,
+    "IT-32-BZ": _euregio("IT-32-BZ", "of the Autonomous Province of Bolzano"),
+    "IT-32-TN": _euregio("IT-32-TN", "of the Autonomous Province of Trento"),
+    "IT-34": _aineva("IT-34", "AINEVA, Veneto"),
+    "IT-36": _aineva("IT-36", "AINEVA, Friuli Venezia Giulia"),
+    "IT-57": _aineva("IT-57", "AINEVA, Marche"),
+}
+
+
+def feed_for(region_id: str) -> Feed | None:
+    """Return the service that warns for a region, if its bulletin can be used."""
+    parts = region_id.split("-")
+    for length in range(len(parts), 0, -1):
+        if (prefix := "-".join(parts[:length])) in FEEDS:
+            return FEEDS[prefix]
+    return None
+
+
 @dataclass(slots=True)
 class RegionBulletin:
     """Avalanche bulletin for one warning region."""
@@ -46,11 +123,35 @@ class RegionBulletin:
     aspects: list[str] = field(default_factory=list)
     lower_elevation: int | None = None
     new_snow: dict[int, int] = field(default_factory=dict)
+    grace: timedelta = EXPIRY_GRACE
+    # Some services publish at 17:00 what is valid from midnight.
+    following: RegionBulletin | None = None
 
     @property
     def expires(self) -> datetime:
         """Return when the bulletin must no longer be shown."""
-        return self.valid_to + EXPIRY_GRACE
+        return self.valid_to + self.grace
+
+    def started(self, now: datetime) -> bool:
+        """Return whether the bulletin is already valid."""
+        return self.valid_from is None or self.valid_from <= now
+
+    def at(self, now: datetime) -> RegionBulletin | None:
+        """Return the bulletin to show at a time: this one, the next, or none."""
+        if self.following and (following := self.following.at(now)):
+            return following
+        return self if self.started(now) and now < self.expires else None
+
+    def next_change(self, now: datetime) -> datetime | None:
+        """Return when there is something else to show, if ever."""
+        moments = [
+            moment
+            for bulletin in (self, self.following)
+            if bulletin
+            for moment in (bulletin.valid_from, bulletin.expires)
+            if moment and moment > now
+        ]
+        return min(moments, default=None)
 
 
 def parse_bulletins(text: str) -> dict[str, RegionBulletin]:
@@ -77,16 +178,12 @@ def parse_bulletins(text: str) -> dict[str, RegionBulletin]:
             for problem in bulletin.get("avalancheProblems", [])
             if problem.get("problemType") != "no_distinct_avalanche_problem"
         ]
+        swiss = "CH" in (bulletin.get("customData") or {})
         valid = bulletin.get("validTime", {})
         valid_to = dt_util.parse_datetime(valid.get("endTime") or "")
         if valid_to is None:
             # A danger level that never expires is not safe to show.
             continue
-        lower = [
-            int(bound)
-            for problem in problems
-            if (bound := str(problem.get("elevation", {}).get("lowerBound"))).isdigit()
-        ]
         for region in bulletin.get("regions", []):
             regions[region["regionID"]] = RegionBulletin(
                 region_id=region["regionID"],
@@ -98,12 +195,50 @@ def parse_bulletins(text: str) -> dict[str, RegionBulletin]:
                 aspects=list(
                     dict.fromkeys(a for p in problems for a in p.get("aspects", []))
                 ),
-                lower_elevation=min(lower) if lower else None,
+                lower_elevation=_lower_elevation(ratings, rating, problems, swiss),
                 valid_from=dt_util.parse_datetime(valid.get("startTime") or ""),
                 valid_to=valid_to,
                 new_snow=_forecast_new_snow(bulletin, valid_to),
             )
     return regions
+
+
+def _lower_elevation(
+    ratings: list[dict[str, Any]],
+    highest: dict[str, Any],
+    problems: list[dict[str, Any]],
+    swiss: bool,
+) -> int | None:
+    """Return above which elevation the danger level counts, if that is known."""
+
+    def bounds(nodes: list[dict[str, Any]]) -> list[str]:
+        return [str((n.get("elevation") or {}).get("lowerBound")) for n in nodes]
+
+    if swiss:
+        # The SLF gives an elevation for the problems, but not for the level.
+        found = [bound for bound in bounds(problems) if bound.isdigit()]
+    else:
+        found = bounds([r for r in ratings if r["mainValue"] == highest["mainValue"]])
+        if not all(bound.isdigit() for bound in found):
+            # The level also holds everywhere, or above the treeline.
+            return None
+    return min(map(int, found), default=None)
+
+
+def keep_current(
+    new: dict[str, RegionBulletin],
+    old: dict[str, RegionBulletin] | None,
+    now: datetime,
+) -> dict[str, RegionBulletin]:
+    """Keep the bulletins of today until those that start later take over."""
+    current: dict[str, RegionBulletin] = {}
+    for region_id, bulletin in new.items():
+        before = (old or {}).get(region_id)
+        if not bulletin.started(now) and before and (today := before.at(now)):
+            current[region_id] = replace(today, following=bulletin)
+        else:
+            current[region_id] = bulletin
+    return current
 
 
 def _swiss(node: dict[str, Any]) -> dict[str, Any]:
@@ -128,17 +263,18 @@ def _forecast_new_snow(bulletin: dict[str, Any], valid_to: datetime) -> dict[int
 
 
 class BulletinCoordinator(DataUpdateCoordinator[dict[str, RegionBulletin]]):
-    """Fetch the bulletin once for all resorts."""
+    """Fetch the bulletin of one service once for all resorts."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, feed: Feed = SLF) -> None:
         super().__init__(
             hass,
             LOGGER,
             config_entry=None,
-            name="SLF avalanche bulletin",
+            name=f"{feed.name} avalanche bulletin",
             update_interval=UPDATE_INTERVAL,
             always_update=False,
         )
+        self.feed = feed
         self._fetched_at: datetime | None = None
 
     async def async_refresh_if_old(self) -> None:
@@ -156,30 +292,33 @@ class BulletinCoordinator(DataUpdateCoordinator[dict[str, RegionBulletin]]):
         session = async_get_clientsession(self.hass)
         try:
             async with session.get(
-                BULLETIN_URL, headers=HEADERS, timeout=TIMEOUT
+                self.feed.url, headers=HEADERS, timeout=TIMEOUT
             ) as response:
                 response.raise_for_status()
                 text = await response.text()
             regions = await self.hass.async_add_executor_job(parse_bulletins, text)
         except (ClientError, TimeoutError) as err:
             raise UpdateFailed(
-                f"Cannot reach the SLF: {err}", retry_after=RETRY_AFTER
+                f"Cannot reach {self.feed.name}: {err}", retry_after=RETRY_AFTER
             ) from err
         except (ValueError, KeyError, TypeError, AttributeError) as err:
-            raise UpdateFailed(f"Cannot read the SLF bulletin: {err!r}") from err
+            raise UpdateFailed(
+                f"Cannot read the bulletin of {self.feed.name}: {err!r}"
+            ) from err
         self._fetched_at = dt_util.utcnow()
-        return regions
+        return keep_current(regions, self.data, self._fetched_at)
 
 
-DATA_BULLETIN: HassKey[BulletinCoordinator] = HassKey(f"{DOMAIN}_bulletin")
+DATA_BULLETIN: HassKey[dict[str, BulletinCoordinator]] = HassKey(f"{DOMAIN}_bulletin")
 
 
 @callback
-def async_get_bulletin(hass: HomeAssistant) -> BulletinCoordinator:
-    """Return the bulletin shared by all entries."""
-    if DATA_BULLETIN not in hass.data:
-        hass.data[DATA_BULLETIN] = BulletinCoordinator(hass)
-    return hass.data[DATA_BULLETIN]
+def async_get_bulletin(hass: HomeAssistant, feed: Feed = SLF) -> BulletinCoordinator:
+    """Return the bulletin of a service, shared by all entries."""
+    bulletins = hass.data.setdefault(DATA_BULLETIN, {})
+    if feed.url not in bulletins:
+        bulletins[feed.url] = BulletinCoordinator(hass, feed)
+    return bulletins[feed.url]
 
 
 async def async_get_regions(hass: HomeAssistant) -> dict[str, str]:

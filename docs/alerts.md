@@ -1,8 +1,28 @@
 # Alerts
 
-Import a blueprint, then select **Create automation** and fill in the form. The closing,
-wind and avalanche alerts and the last lifts reminder also have an **Only if** field, for
-example to stay quiet when you are at home.
+Import a blueprint, then select **Create automation** and fill in the form. The morning
+report, the closing, wind and avalanche alerts and the last lifts reminder also have an
+**Only if** field, for example to stay quiet when you are away.
+
+Outside Switzerland, values change about three times a day, so an opening or closing alert
+can be hours late. The wind alert and the last lifts reminder need sensors that only Swiss
+resorts have.
+
+## Morning report
+
+One message at 8:30 with the fresh snow, the avalanche danger, the open lifts and the
+weather. You only get it on days that matter:
+
+- at least 10 cm of fresh snow
+- avalanche danger of 3 or higher
+- wind of 50 km/h or more
+- less than half of the lifts open
+
+<a href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsebitr%2Finfosnow%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Finfosnow%2Fmorning_report.yaml"><img src="images/btn-blueprint.png" alt="Import the morning report blueprint" height="40"></a>
+
+You can change each limit, turn a reason off, or get the report every day. All sensors are
+optional. It runs from December to April, unless you choose other months. During an outage
+it waits for up to 20 minutes.
 
 ## Powder alert
 
@@ -16,7 +36,8 @@ after 17:00, when the new bulletin comes out.
 
 ## Opening alert
 
-Tells you when a lift, slope or connection opens. Turn on its sensor first if it is
+Tells you when a lift, slope or connection opens, also if that happens during an outage of
+up to two hours. Turn on its sensor first if it is
 [still off](sensors.md#turn-on-single-lifts-and-slopes).
 
 <a href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsebitr%2Finfosnow%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Finfosnow%2Fopening_alert.yaml"><img src="images/btn-blueprint.png" alt="Import the opening alert blueprint" height="40"></a>
@@ -45,7 +66,8 @@ value for days.
 ## Avalanche alert
 
 Tells you when the avalanche danger rises to level 3 or higher, or to another level you
-choose. Use the **SLF avalanche danger** sensor. The alert does not replace the
+choose. Use the **SLF avalanche danger** sensor, or **Avalanche danger** outside
+Switzerland. The alert does not replace the
 [avalanche bulletin](https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/).
 
 <a href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsebitr%2Finfosnow%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Finfosnow%2Favalanche_alert.yaml"><img src="images/btn-blueprint.png" alt="Import the avalanche alert blueprint" height="40"></a>

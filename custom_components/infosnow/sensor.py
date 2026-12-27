@@ -28,13 +28,17 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from .bulletin import (
-    BULLETIN_PAGE,
     BulletinCoordinator,
     RegionBulletin,
     async_get_bulletin,
 )
 from .const import DOMAIN
-from .coordinator import InfoSnowConfigEntry, InfoSnowCoordinator, status_unique_id
+from .coordinator import (
+    InfoSnowConfigEntry,
+    InfoSnowCoordinator,
+    LiftRadarCoordinator,
+    status_unique_id,
+)
 from .entity import InfoSnowEntity, device_info
 from .models import (
     CATEGORIES,
@@ -93,7 +97,10 @@ def _count_attributes(category: str) -> Callable[[InfoSnowData], dict[str, Any]]
     def attributes(data: InfoSnowData) -> dict[str, Any]:
         if (totals := data.totals.get(category)) is None:
             return {}
-        result: dict[str, Any] = {"total": totals.total}
+        result = _known(total=totals.total)
+        if category not in data.items:
+            # Empty lists would say that nothing is open.
+            return result
         items = data.items.get(category, {}).values()
         for status in STATUS_OPTIONS:
             result[f"{status}_names"] = [i.name for i in items if i.status == status]
@@ -173,6 +180,21 @@ SENSORS: tuple[InfoSnowSensorDescription, ...] = (
         attributes_fn=lambda data: _known(
             total_km=(t := data.totals.get(SLOPES)) and t.total_km
         ),
+    ),
+    *(
+        InfoSnowSensorDescription(
+            key=key,
+            translation_key=key,
+            native_unit_of_measurement=UnitOfLength.CENTIMETERS,
+            state_class=SensorStateClass.MEASUREMENT,
+            value_fn=value_fn,
+            exists_fn=lambda data, value_fn=value_fn: value_fn(data) is not None,
+        )
+        for key, value_fn in (
+            ("mountain_snow_height", lambda data: data.mountain_snow_cm),
+            ("valley_snow_height", lambda data: data.valley_snow_cm),
+            ("resort_fresh_snow", lambda data: data.fresh_snow_cm),
+        )
     ),
     InfoSnowSensorDescription(
         key="last_snowfall",
@@ -267,7 +289,6 @@ async def async_setup_entry(
     """Set up InfoSnow sensors from a config entry."""
     coordinator = entry.runtime_data
     registry = er.async_get(hass)
-    bulletin = async_get_bulletin(hass)
     known: set[str] = set()
 
     _migrate_sledges(registry, coordinator)
@@ -281,14 +302,20 @@ async def async_setup_entry(
         becomes unavailable and can be deleted by hand.
         """
         entities = _build_entities(coordinator, registry)
-        if region := coordinator.slf_region:
+        if (region := coordinator.slf_region) and (feed := coordinator.bulletin_feed):
+            bulletin = async_get_bulletin(hass, feed)
             if bulletin.data is None:
                 # The region may turn up after setup, on a later page.
                 entry.async_create_background_task(
                     hass, bulletin.async_refresh_if_old(), "infosnow bulletin"
                 )
-            entities.append(SlfDangerSensor(bulletin, entry, region))
-            entities.append(SlfNewSnowSensor(bulletin, entry, region))
+            if isinstance(coordinator, LiftRadarCoordinator):
+                entities.append(DangerSensor(bulletin, entry, region))
+            else:
+                entities.append(SlfDangerSensor(bulletin, entry, region))
+                entities.append(SlfNewSnowSensor(bulletin, entry, region))
+        elif coordinator.data.bulletin:
+            entities.append(LiftRadarDangerSensor(coordinator, entry))
         entities = [entity for entity in entities if entity.unique_id not in known]
         known.update(entity.unique_id for entity in entities if entity.unique_id)
         if entities:
@@ -570,70 +597,89 @@ class InfoSnowWeatherSensor(InfoSnowEntity, SensorEntity):
         return _known(elevation_m=station.elevation_m) if station else {}
 
 
-class SlfSensor(CoordinatorEntity[BulletinCoordinator], SensorEntity):
-    """Base for sensors fed by the official avalanche bulletin."""
+class BulletinSensor[C: BulletinCoordinator | InfoSnowCoordinator](
+    CoordinatorEntity[C], SensorEntity
+):
+    """Base for sensors fed by an avalanche bulletin."""
 
     _attr_has_entity_name = True
-    _attr_attribution = "WSL Institute for Snow and Avalanche Research SLF"
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(
         self,
-        coordinator: BulletinCoordinator,
+        coordinator: C,
         entry: InfoSnowConfigEntry,
-        region: str,
+        region: str | None = None,
     ) -> None:
         super().__init__(coordinator)
         self._region = region
         self._attr_device_info = device_info(entry)
         self._attr_unique_id = f"{entry.entry_id}_{self.translation_key}"
-        self._cancel_expiry: CALLBACK_TYPE | None = None
+        self._cancel_change: CALLBACK_TYPE | None = None
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        self._schedule_expiry()
-        self.async_on_remove(self._unschedule_expiry)
+        self._schedule_change()
+        self.async_on_remove(self._unschedule_change)
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        self._schedule_expiry()
+        self._schedule_change()
         super()._handle_coordinator_update()
 
     @callback
-    def _schedule_expiry(self) -> None:
-        """Take down the danger level on time, even if the SLF cannot be reached."""
-        self._unschedule_expiry()
-        if bulletin := self._bulletin:
-            self._cancel_expiry = async_track_point_in_utc_time(
-                self.hass, self._expire, bulletin.expires
+    def _schedule_change(self) -> None:
+        """Change or take down the level on time, even if nobody can be reached."""
+        self._unschedule_change()
+        if (published := self._published) and (
+            moment := published.next_change(dt_util.utcnow())
+        ):
+            self._cancel_change = async_track_point_in_utc_time(
+                self.hass, self._change, moment
             )
 
     @callback
-    def _unschedule_expiry(self) -> None:
-        if self._cancel_expiry:
-            self._cancel_expiry()
-            self._cancel_expiry = None
+    def _unschedule_change(self) -> None:
+        if self._cancel_change:
+            self._cancel_change()
+            self._cancel_change = None
 
     @callback
-    def _expire(self, now: datetime) -> None:
-        self._cancel_expiry = None
+    def _change(self, now: datetime) -> None:
+        self._cancel_change = None
+        self._schedule_change()
         self.async_write_ha_state()
 
     @property
+    def _published(self) -> RegionBulletin | None:
+        """Return the bulletin, which may have ended or not started yet."""
+        return (self.coordinator.data or {}).get(self._region)
+
+    @property
+    def attribution(self) -> str | None:
+        """Return the credit of the avalanche service."""
+        return self.coordinator.feed.attribution
+
+    @property
+    def _page(self) -> str | None:
+        """Return the address of the whole bulletin."""
+        return self.coordinator.feed.page
+
+    @property
     def _bulletin(self) -> RegionBulletin | None:
-        bulletin = (self.coordinator.data or {}).get(self._region)
-        return bulletin if bulletin and dt_util.utcnow() < bulletin.expires else None
+        published = self._published
+        return published.at(dt_util.utcnow()) if published else None
 
     @property
     def available(self) -> bool:
-        # An hour without the SLF does not make a bulletin wrong while it is valid.
+        # An hour without the service does not make a bulletin wrong while it is valid.
         return self._bulletin is not None
 
 
-class SlfDangerSensor(SlfSensor):
+class DangerSensor(BulletinSensor):
     """Avalanche danger level from 1 to 5."""
 
-    _attr_translation_key = "slf_danger_level"
+    _attr_translation_key = "avalanche_danger"
 
     @property
     def native_value(self) -> int | None:
@@ -657,11 +703,37 @@ class SlfDangerSensor(SlfSensor):
             region_id=bulletin.region_id,
             valid_from=bulletin.valid_from,
             valid_to=bulletin.valid_to,
-            bulletin_url=BULLETIN_PAGE,
+            bulletin_url=self._page,
         )
 
 
-class SlfNewSnowSensor(SlfSensor):
+class SlfDangerSensor(DangerSensor):
+    """Avalanche danger level for a resort that InfoSnow covers."""
+
+    _attr_translation_key = "slf_danger_level"
+
+
+class LiftRadarDangerSensor(DangerSensor):
+    """Avalanche danger level that LiftRadar passes on."""
+
+    coordinator: InfoSnowCoordinator
+
+    @property
+    def _published(self) -> RegionBulletin | None:
+        return self.coordinator.data.bulletin
+
+    @property
+    def attribution(self) -> str | None:
+        """Return the credit of LiftRadar and its sources."""
+        return self.coordinator.data.attribution
+
+    @property
+    def _page(self) -> str | None:
+        # LiftRadar does not say where the bulletin is.
+        return None
+
+
+class SlfNewSnowSensor(BulletinSensor):
     """New snow the SLF expects at the highest elevation it gives."""
 
     _attr_translation_key = "slf_new_snow_forecast"
