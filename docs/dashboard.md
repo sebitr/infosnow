@@ -1,12 +1,13 @@
 # Dashboard
 
-This view uses only cards that come with Home Assistant.
+These views use only cards that come with Home Assistant. The first is for a Swiss resort.
+There is another for [resorts outside Switzerland](#outside-switzerland).
 
 <p><img src="images/dashboard-dark.png" alt="The dashboard in dark mode" width="100%"></p>
 
 1. Open a dashboard, select the pencil, then **+** to add a view.
 2. Open the menu of the view editor and choose **Edit in YAML**.
-3. Paste the text below. Replace `leysin` and the names of the places with your own.
+3. Paste the text below, or the one for other countries. Replace `leysin` and the names of the places with your own.
    Set `max` to the number in the `total` attribute of your sensor.
 
 ```yaml
@@ -104,4 +105,80 @@ sections:
       - type: tile
         entity: sensor.leysin_forecast_tomorrow
         name: Tomorrow
+```
+
+## Outside Switzerland
+
+Resorts in other countries have no opening hours, wind, forecast or SLF sensors, so they
+need a shorter view. This one is for the Hintertux Glacier in Austria. Replace
+`hintertuxer_gletscher` and `gefrorene_wand` with your own names, and remove the cards of
+sensors that your resort does not have.
+
+```yaml
+type: sections
+title: Skiing
+path: skiing
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Hintertux
+        icon: mdi:ski
+      - type: tile
+        entity: binary_sensor.hintertuxer_gletscher_ski_area_open
+        name: Ski area
+        color: green
+      - type: tile
+        entity: sensor.hintertuxer_gletscher_avalanche_danger
+        name: Avalanche danger
+        color: orange
+      - type: gauge
+        entity: sensor.hintertuxer_gletscher_lifts_open
+        name: Lifts open
+        min: 0
+        max: 22
+        severity:
+          red: 0
+          yellow: 1
+          green: 8
+        grid_options:
+          columns: 6
+          rows: 3
+      - type: gauge
+        entity: sensor.hintertuxer_gletscher_slopes_open
+        name: Slopes open
+        min: 0
+        max: 32
+        severity:
+          red: 0
+          yellow: 1
+          green: 10
+        grid_options:
+          columns: 6
+          rows: 3
+      - type: tile
+        entity: sensor.hintertuxer_gletscher_open_slope_length
+        name: Open slopes
+        color: blue
+  - type: grid
+    cards:
+      - type: heading
+        heading: Snow
+        icon: mdi:snowflake
+        badges:
+          - type: entity
+            entity: sensor.hintertuxer_gletscher_last_snowfall
+      - type: tile
+        entity: sensor.hintertuxer_gletscher_snow_height_on_the_mountain
+        name: Mountain
+        color: blue
+      - type: tile
+        entity: sensor.hintertuxer_gletscher_snow_height_in_the_valley
+        name: Valley
+        color: blue
+      - type: tile
+        entity: sensor.hintertuxer_gletscher_gefrorene_wand_temperature
+        name: Gefrorene Wand
+        color: red
 ```

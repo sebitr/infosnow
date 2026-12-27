@@ -127,7 +127,8 @@ blueprint:
           name: Time of the report
           description: >-
             Many resorts publish the morning snow and the open lifts shortly before
-            8:30. An earlier report can show the values of the day before.
+            8:30. An earlier report can show the values of the day before. Outside
+            Switzerland, choose 9:30 Central European Time or later.
           default: "08:30:00"
           selector:
             time:

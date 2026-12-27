@@ -2,15 +2,16 @@
 
 ## The sensors are unavailable
 
-InfoSnow could not be reached, or its page was damaged. The integration tries again at the
-next poll, every 10 minutes by default. After a day, Home Assistant shows a repair notice.
+The source could not be reached, or its report was damaged. The integration tries again at
+the next poll. After a day, Home Assistant shows a repair notice.
 
-Outside Switzerland the same goes for [LiftRadar](https://liftradar.eu/), which is asked
-once an hour.
+| | Switzerland | Other countries |
+|---|---|---|
+| Source | [InfoSnow](https://www.infosnow.ch/) | [LiftRadar](https://liftradar.eu/) |
+| Next poll | After 10 minutes, unless you changed it | After an hour |
 
-Open [infosnow.ch](https://www.infosnow.ch/) and check whether your resort still has a
-report. If it does and the sensors stay unavailable for more than a day, remove the resort
-and add it again.
+Open the website of the source and check whether your resort still has a report. If it does
+and the sensors stay unavailable for more than a day, remove the resort and add it again.
 
 ## Everything is unknown or closed
 
@@ -34,9 +35,13 @@ Outside Switzerland, all of them are unavailable while LiftRadar does not publis
 
 ## The two avalanche levels differ
 
-The resort enters one of them by hand. Rely on **SLF avalanche danger**. It disappears two
-hours after the bulletin ends, if there is no new one. A level that LiftRadar passes on
-disappears after four hours.
+Only Swiss resorts have two. The resort enters **Avalanche risk degree** by hand. Rely on
+**SLF avalanche danger**.
+
+## The avalanche danger disappears
+
+The bulletin ended and there is no new one yet. The level goes two hours after the end, or
+four hours if [LiftRadar passes it on](sensors.md#avalanche-danger-by-country).
 
 ## Report a problem
 

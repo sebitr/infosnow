@@ -11,8 +11,8 @@ blueprint:
     avalanche_sensor:
       name: Avalanche danger sensor
       description: >-
-        Choose the "SLF avalanche danger" sensor, or "Avalanche danger" outside
-        Switzerland.
+        Choose the "SLF avalanche danger" sensor in Switzerland, and "Avalanche danger"
+        in other countries.
       selector:
         entity:
           filter:

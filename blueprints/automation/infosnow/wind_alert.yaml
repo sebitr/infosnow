@@ -2,7 +2,7 @@ blueprint:
   name: InfoSnow wind alert
   description: >-
     Tells you when the wind gets strong, because lifts may close soon. You get one
-    message a day at most.
+    message a day at most. Only Swiss resorts have wind sensors.
   domain: automation
   source_url: https://github.com/sebitr/infosnow/blob/main/blueprints/automation/infosnow/wind_alert.yaml
   homeassistant:

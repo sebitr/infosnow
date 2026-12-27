@@ -4,14 +4,23 @@ Import a blueprint, then select **Create automation** and fill in the form. The 
 report, the closing, wind and avalanche alerts and the last lifts reminder also have an
 **Only if** field, for example to stay quiet when you are away.
 
-Outside Switzerland, values change about three times a day, so an opening or closing alert
-can be hours late. The wind alert and the last lifts reminder need sensors that only Swiss
-resorts have.
+## Outside Switzerland
+
+Values change about three times a day there, the first time between 08:20 and 09:30, Central
+European Time.
+
+| Alert | Outside Switzerland |
+|---|---|
+| Morning report, powder alert | Set the time to 09:30 or later. At the preset time you can get the values of the day before |
+| Opening alert, closing alert | For lifts and slopes. Can be hours late |
+| Avalanche alert | Works |
+| Wind alert, last lifts reminder | Do not work, because the sensors they need only exist in Switzerland |
 
 ## Morning report
 
 One message at 8:30 with the fresh snow, the avalanche danger, the open lifts and the
-weather. You only get it on days that matter:
+weather. [Choose a later time outside Switzerland](#outside-switzerland). You only get it
+on days that matter:
 
 - at least 10 cm of fresh snow
 - avalanche danger of 3 or higher
@@ -31,8 +40,10 @@ include the avalanche danger and the number of open lifts.
 
 <a href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsebitr%2Finfosnow%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Finfosnow%2Fpowder_alert.yaml"><img src="images/btn-blueprint.png" alt="Import the powder alert blueprint" height="40"></a>
 
-For an alert the evening before, choose the **SLF new snow forecast** sensor and a time
-after 17:00, when the new bulletin comes out.
+[Choose a later time outside Switzerland](#outside-switzerland).
+
+In Switzerland, you can also get the alert the evening before. Choose the **SLF new snow
+forecast** sensor and a time after 17:00, when the new bulletin comes out.
 
 ## Opening alert
 
@@ -56,7 +67,8 @@ both.
 
 ## Wind alert
 
-Tells you once a day at most when the wind gets strong, because lifts may close soon.
+Tells you once a day at most when the wind gets strong, because lifts may close soon. Only
+for Swiss resorts.
 
 <a href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsebitr%2Finfosnow%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Finfosnow%2Fwind_alert.yaml"><img src="images/btn-blueprint.png" alt="Import the wind alert blueprint" height="40"></a>
 
@@ -66,9 +78,9 @@ value for days.
 ## Avalanche alert
 
 Tells you when the avalanche danger rises to level 3 or higher, or to another level you
-choose. Use the **SLF avalanche danger** sensor, or **Avalanche danger** outside
-Switzerland. The alert does not replace the
-[avalanche bulletin](https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/).
+choose. Use the **SLF avalanche danger** sensor in Switzerland, and **Avalanche danger** in
+other countries. The alert does not replace the avalanche bulletin of the
+[country you are in](https://www.avalanches.org/).
 
 <a href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsebitr%2Finfosnow%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Finfosnow%2Favalanche_alert.yaml"><img src="images/btn-blueprint.png" alt="Import the avalanche alert blueprint" height="40"></a>
 
@@ -77,7 +89,7 @@ After an outage you may get the same level twice, so that you never miss a rise.
 ## Last lifts reminder
 
 Reminds you an hour before the ski area closes, and tells you whether the connections you
-need are still open.
+need are still open. Only for Swiss resorts.
 
 <a href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsebitr%2Finfosnow%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Finfosnow%2Flast_lifts_reminder.yaml"><img src="images/btn-blueprint.png" alt="Import the last lifts reminder blueprint" height="40"></a>
 
