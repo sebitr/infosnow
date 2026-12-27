@@ -42,7 +42,8 @@
     "error": {
       "cannot_connect": "{source} est injoignable.",
       "invalid_report": "Cette station ne publie pas de bulletin sur {source} pour le moment.",
-      "source_missing": "La page dont cette station est lue est illisible pour le moment. Rien n'a été modifié. Réessayez plus tard."
+      "source_missing": "La page dont cette station est lue est illisible pour le moment. Rien n'a été modifié. Réessayez plus tard.",
+      "unknown_resort": "Aucune station ne porte ce nom. Choisissez-en une dans la liste."
     },
     "abort": {
       "already_configured": "Cette station est déjà configurée.",

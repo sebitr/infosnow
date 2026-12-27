@@ -42,7 +42,8 @@
     "error": {
       "cannot_connect": "{source} ist nicht erreichbar.",
       "invalid_report": "Dieses Skigebiet veröffentlicht zurzeit keinen Bericht auf {source}.",
-      "source_missing": "Die Seite, von der dieses Skigebiet gelesen wird, ist zurzeit nicht lesbar. Es wurde nichts geändert. Versuche es später erneut."
+      "source_missing": "Die Seite, von der dieses Skigebiet gelesen wird, ist zurzeit nicht lesbar. Es wurde nichts geändert. Versuche es später erneut.",
+      "unknown_resort": "Kein Skigebiet heisst so. Wähle eines aus der Liste."
     },
     "abort": {
       "already_configured": "Dieses Skigebiet ist bereits eingerichtet.",

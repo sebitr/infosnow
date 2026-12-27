@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Any
 
 from aiohttp import ClientError
@@ -53,6 +54,10 @@ from .coordinator import get_scan_interval_minutes, slots_store
 from .integrity import InfoSnowDamagedError
 from .liftradar import LiftRadarClient
 from .parser import InfoSnowParseError
+
+# Names that people look for, and that InfoSnow does not use for the resort. The
+# report of Nendaz covers all of the 4 Vallées.
+OTHER_NAMES = {"36": "4 Vallées", "101": "La Tzoumaz"}
 
 
 def _dropdown(names: dict[str, str]) -> SelectSelector:
@@ -131,10 +136,14 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
             return self._abort_without_resorts()
 
         if user_input is not None:
-            identity = self._identity(user_input[CONF_RESORT_ID])
-            await self.async_set_unique_id(identity)
-            self._abort_if_unique_id_configured()
-            if not (errors := await self._async_check(user_input)):
+            resort_id = self._resort_id(user_input)
+            if resort_id is None:
+                errors = {CONF_RESORT_ID: "unknown_resort"}
+            else:
+                await self.async_set_unique_id(self._identity(resort_id))
+                self._abort_if_unique_id_configured()
+                errors = await self._async_check(resort_id, user_input)
+            if not errors:
                 if self._abroad:
                     return self._create_entry({})
                 return await self.async_step_avalanche()
@@ -190,8 +199,10 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
         except KeyError, ValueError:
             current_id = DEFAULT_RESORT_ID
 
-        if user_input is not None:
-            resort_id = user_input[CONF_RESORT_ID]
+        resort_id = self._resort_id(user_input) if user_input else None
+        if user_input is not None and resort_id is None:
+            errors = {CONF_RESORT_ID: "unknown_resort"}
+        elif user_input is not None and resort_id is not None:
             same_resort = resort_id == current_id
             identity = entry.unique_id if same_resort else self._identity(resort_id)
             if any(
@@ -201,7 +212,9 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
             ):
                 return self.async_abort(reason="already_configured")
 
-            errors = await self._async_check(user_input, entry if same_resort else None)
+            errors = await self._async_check(
+                resort_id, user_input, entry if same_resort else None
+            )
             if not errors:
                 options = dict(entry.options)
                 if not same_resort:
@@ -223,7 +236,11 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reconfigure",
             data_schema=self.add_suggested_values_to_schema(
                 self._resort_schema(current_id),
-                user_input or {CONF_NAME: entry.title, CONF_RESORT_ID: current_id},
+                user_input
+                or {
+                    CONF_NAME: entry.title,
+                    CONF_RESORT_ID: self._labels().get(current_id),
+                },
             ),
             errors=errors,
             description_placeholders=self._placeholders,
@@ -247,15 +264,43 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
             reason="cannot_load_resorts", description_placeholders=self._placeholders
         )
 
+    def _labels(self) -> dict[str, str]:
+        """Return the names that the form shows, by ID. Each one is different."""
+        others = {} if self._abroad else OTHER_NAMES
+        labels = {
+            resort_id: f"{name} ({others[resort_id]})" if resort_id in others else name
+            for resort_id, name in self._resorts.items()
+        }
+        count = Counter(labels.values())
+        return {
+            resort_id: f"{label} ({resort_id})" if count[label] > 1 else label
+            for resort_id, label in labels.items()
+        }
+
+    def _resort_id(self, user_input: dict[str, Any]) -> str | None:
+        """Return the ID of the resort that was chosen, or None for other text."""
+        chosen = user_input[CONF_RESORT_ID]
+        return next(
+            (key for key, label in self._labels().items() if label == chosen), None
+        )
+
     def _resort_schema(self, default: str) -> vol.Schema:
+        labels = self._labels()
         resort = (
-            vol.Required(CONF_RESORT_ID, default=default)
-            if default in self._resorts
+            vol.Required(CONF_RESORT_ID, default=labels[default])
+            if default in labels
             else vol.Required(CONF_RESORT_ID)
         )
-        return vol.Schema(
-            {resort: _dropdown(self._resorts), vol.Optional(CONF_NAME): str}
+        # Home Assistant 2026.12 and older only show a search box when any text is
+        # allowed. They then show the value instead of the label, so both are the name.
+        selector = SelectSelector(
+            SelectSelectorConfig(
+                options=list(labels.values()),
+                custom_value=True,
+                mode=SelectSelectorMode.DROPDOWN,
+            )
         )
+        return vol.Schema({resort: selector, vol.Optional(CONF_NAME): str})
 
     def _identity(self, resort_id: str) -> str:
         if self._abroad:
@@ -263,16 +308,18 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
         return canonicalize_report_identity(build_report_url(resort_id))
 
     async def _async_check(
-        self, user_input: dict[str, Any], entry: ConfigEntry | None = None
+        self,
+        resort_id: str,
+        user_input: dict[str, Any],
+        entry: ConfigEntry | None = None,
     ) -> dict[str, str]:
         """Read the resort page, and keep what the entry needs from it.
 
         An entry that keeps its resort also keeps its source: the other one has
         other names, which would replace all its entities.
         """
-        resort_id = user_input[CONF_RESORT_ID]
         if self._abroad:
-            return await self._async_check_abroad(user_input)
+            return await self._async_check_abroad(resort_id, user_input)
         try:
             reports = await InfoSnowClient(self.hass).async_detect(resort_id)
         except ClientError, TimeoutError, InfoSnowDamagedError:
@@ -298,9 +345,10 @@ class InfoSnowConfigFlow(ConfigFlow, domain=DOMAIN):
         }
         return {}
 
-    async def _async_check_abroad(self, user_input: dict[str, Any]) -> dict[str, str]:
+    async def _async_check_abroad(
+        self, resort_id: str, user_input: dict[str, Any]
+    ) -> dict[str, str]:
         """Read the report, and keep what the entry needs from it."""
-        resort_id = user_input[CONF_RESORT_ID]
         try:
             report = await LiftRadarClient(self.hass).async_fetch(
                 self._country, resort_id

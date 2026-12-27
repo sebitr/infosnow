@@ -42,7 +42,8 @@
     "error": {
       "cannot_connect": "{source} cannot be reached.",
       "invalid_report": "This resort publishes no snow report on {source} at the moment.",
-      "source_missing": "The page this resort is read from cannot be read right now. Nothing was changed. Try again later."
+      "source_missing": "The page this resort is read from cannot be read right now. Nothing was changed. Try again later.",
+      "unknown_resort": "No resort has this name. Choose one from the list."
     },
     "abort": {
       "already_configured": "This resort is already set up.",
