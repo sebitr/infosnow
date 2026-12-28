@@ -290,6 +290,39 @@
           }
         }
       },
+      "fresh_snow_area_above": {
+        "name": "Neige fraîche en haut du domaine skiable",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Altitude (m)"
+          },
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          }
+        }
+      },
+      "fresh_snow_area_below": {
+        "name": "Neige fraîche en bas du domaine skiable",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Altitude (m)"
+          },
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          }
+        }
+      },
+      "fresh_snow_in_place": {
+        "name": "Neige fraîche en station",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Altitude (m)"
+          },
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          }
+        }
+      },
       "funpark_status": {
         "name": "Snowpark {name}",
         "state": {
@@ -847,6 +880,39 @@
       },
       "snow_height": {
         "name": "{name} hauteur de neige",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Altitude (m)"
+          },
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          }
+        }
+      },
+      "snow_height_area_above": {
+        "name": "Hauteur de neige en haut du domaine skiable",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Altitude (m)"
+          },
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          }
+        }
+      },
+      "snow_height_area_below": {
+        "name": "Hauteur de neige en bas du domaine skiable",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Altitude (m)"
+          },
+          "raw_name": {
+            "name": "Nom dans le bulletin"
+          }
+        }
+      },
+      "snow_height_in_place": {
+        "name": "Hauteur de neige en station",
         "state_attributes": {
           "elevation_m": {
             "name": "Altitude (m)"

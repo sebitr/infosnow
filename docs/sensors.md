@@ -91,8 +91,9 @@ connections, sledge runs, snowparks, tracks, trails or restaurants.
 ## Languages
 
 Everything is available in English, French and German. Names of sensors follow the
-language of the system, under **Settings > System > General**. States and attributes follow
-the language in your own profile. Names of lifts, slopes and places, and texts such as news
-and remarks, stay as the resort writes them.
+language of the system, under **Settings > System > General**. Restart Home Assistant after
+you change it. States and attributes follow the language in your own profile. Names of
+lifts, slopes and places, and texts such as news and remarks, stay as the resort writes
+them.
 
 Automations always use the values shown in the tables above, in any language.

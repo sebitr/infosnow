@@ -65,6 +65,12 @@ from .models import (
 PARALLEL_UPDATES = 0
 
 STATUS_OPTIONS = [STATUS_OPEN, STATUS_PREPARATION, STATUS_CLOSED]
+# InfoSnow's own words, which many resorts use instead of the name of a place.
+STANDARD_SNOW_PLACES = {
+    "in place": "in_place",
+    "In the ski area above": "area_above",
+    "In the ski area below": "area_below",
+}
 STATUS_TRANSLATION_KEYS = {
     LIFTS: "lift_status",
     SLOPES: "slope_status",
@@ -533,8 +539,11 @@ class InfoSnowSnowSensor(InfoSnowEntity, SensorEntity):
         self._attr_unique_id = (
             f"{coordinator.config_entry.entry_id}_{location.key}_{metric}"
         )
-        self._attr_translation_key = metric
-        self._attr_translation_placeholders = {"name": location.name}
+        if place := STANDARD_SNOW_PLACES.get(location.name):
+            self._attr_translation_key = f"{metric}_{place}"
+        else:
+            self._attr_translation_key = metric
+            self._attr_translation_placeholders = {"name": location.name}
 
     @property
     def _location(self) -> SnowLocation | None:
