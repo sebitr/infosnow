@@ -35,6 +35,15 @@
       "fresh_snow": {
         "default": "mdi:snowflake"
       },
+      "fresh_snow_area_above": {
+        "default": "mdi:snowflake"
+      },
+      "fresh_snow_area_below": {
+        "default": "mdi:snowflake"
+      },
+      "fresh_snow_in_place": {
+        "default": "mdi:snowflake"
+      },
       "funpark_status": {
         "default": "mdi:snowboard",
         "state": {
@@ -151,6 +160,15 @@
         "default": "mdi:slope-downhill"
       },
       "snow_height": {
+        "default": "mdi:snowflake"
+      },
+      "snow_height_area_above": {
+        "default": "mdi:snowflake"
+      },
+      "snow_height_area_below": {
+        "default": "mdi:snowflake"
+      },
+      "snow_height_in_place": {
         "default": "mdi:snowflake"
       },
       "trail_status": {

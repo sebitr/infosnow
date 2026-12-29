@@ -124,6 +124,7 @@ _CONDITIONS_METEONEWS = {
     **dict.fromkeys(range(43, 55), "thunderstorm"),
     55: "partly_cloudy",
     56: "fog",
+    90: "sunny",
 }
 _CONDITIONS_SRF = {
     1: "sunny",

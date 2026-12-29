@@ -290,6 +290,39 @@
           }
         }
       },
+      "fresh_snow_area_above": {
+        "name": "Neuschnee oben im Skigebiet",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Höhe (m)"
+          },
+          "raw_name": {
+            "name": "Name im Bericht"
+          }
+        }
+      },
+      "fresh_snow_area_below": {
+        "name": "Neuschnee unten im Skigebiet",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Höhe (m)"
+          },
+          "raw_name": {
+            "name": "Name im Bericht"
+          }
+        }
+      },
+      "fresh_snow_in_place": {
+        "name": "Neuschnee im Ort",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Höhe (m)"
+          },
+          "raw_name": {
+            "name": "Name im Bericht"
+          }
+        }
+      },
       "funpark_status": {
         "name": "Snowpark {name}",
         "state": {
@@ -847,6 +880,39 @@
       },
       "snow_height": {
         "name": "Schneehöhe {name}",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Höhe (m)"
+          },
+          "raw_name": {
+            "name": "Name im Bericht"
+          }
+        }
+      },
+      "snow_height_area_above": {
+        "name": "Schneehöhe oben im Skigebiet",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Höhe (m)"
+          },
+          "raw_name": {
+            "name": "Name im Bericht"
+          }
+        }
+      },
+      "snow_height_area_below": {
+        "name": "Schneehöhe unten im Skigebiet",
+        "state_attributes": {
+          "elevation_m": {
+            "name": "Höhe (m)"
+          },
+          "raw_name": {
+            "name": "Name im Bericht"
+          }
+        }
+      },
+      "snow_height_in_place": {
+        "name": "Schneehöhe im Ort",
         "state_attributes": {
           "elevation_m": {
             "name": "Höhe (m)"
